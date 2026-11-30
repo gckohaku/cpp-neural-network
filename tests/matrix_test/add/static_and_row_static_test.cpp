@@ -29,7 +29,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_and_row_static_test, Cases, Chec
     auto arrayB = MakeVectorB<T>();
 
     auto A = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayA);
-    auto B = MatrixRowStatic<T, rowAAndB, Backend>(columnAAndB, arrayB);
+    auto B = MatrixRowStatic<T, rowAAndB, Backend>(arrayB, columnAAndB);
 
     auto expectedAPlusB = MakeExpectedVectorAAndB<T>();
 
@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_and_row_static_test, Cases, Chec
     auto arrayD = MakeVectorD<T>();
 
     auto C = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayC);
-    auto D = MatrixRowStatic<T, rowCAndD, Backend>(columnCAndD, arrayD);
+    auto D = MatrixRowStatic<T, rowCAndD, Backend>(arrayD, columnCAndD);
 
     auto expectedCPlusD = MakeExpectedVectorCAndD<T>();
 
@@ -85,9 +85,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_and_row_static_test, Cases, Chec
     auto vectorH = MakeVectorH<T>();
 
     // auto staticE = MatrixStatic<T, 3, 2>(arrayE);
-    auto rowStaticF = MatrixRowStatic<T, 2, Backend>(3, vectorF);
+    auto rowStaticF = MatrixRowStatic<T, 2, Backend>(vectorF, 3);
     auto staticG = Matrix<T, 2, 3, Backend>(arrayG);
-    auto rowStaticH = MatrixRowStatic<T, 2, Backend>(2, vectorH);
+    auto rowStaticH = MatrixRowStatic<T, 2, Backend>(vectorH, 2);
     auto staticH = Matrix<T, 2, 2, Backend>(arrayH);
 
     // BOOST_CHECK_THROW(staticE + rowStaticF, std::domain_error);

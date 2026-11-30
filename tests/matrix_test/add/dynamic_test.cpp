@@ -28,8 +28,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_dynamic_test, Cases, CheckTypeCases) {
     auto arrayA = MakeVectorA<T>();
     auto arrayB = MakeVectorB<T>();
 
-    auto A = MatrixDynamic<T, Backend>(rowAAndB, columnAAndB, arrayA);
-    auto B = MatrixDynamic<T, Backend>(rowAAndB, columnAAndB, arrayB);
+    auto A = MatrixDynamic<T, Backend>(arrayA, rowAAndB, columnAAndB);
+    auto B = MatrixDynamic<T, Backend>(arrayB, rowAAndB, columnAAndB);
 
     auto expectedAPlusB = MakeExpectedVectorAAndB<T>();
 
@@ -53,8 +53,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_dynamic_test, Cases, CheckTypeCases) {
     auto arrayC = MakeVectorC<T>();
     auto arrayD = MakeVectorD<T>();
 
-    auto C = MatrixDynamic<T, Backend>(rowCAndD, columnCAndD, arrayC);
-    auto D = MatrixDynamic<T, Backend>(rowCAndD, columnCAndD, arrayD);
+    auto C = MatrixDynamic<T, Backend>(arrayC, rowCAndD, columnCAndD);
+    auto D = MatrixDynamic<T, Backend>(arrayD, rowCAndD, columnCAndD);
 
     auto expectedCPlusD = MakeExpectedVectorCAndD<T>();
 
@@ -75,10 +75,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_dynamic_test, Cases, CheckTypeCases) {
     auto arrayG = MakeVectorG<T>();
     auto arrayH = MakeVectorH<T>();
 
-    auto E = MatrixDynamic<T, Backend>(3, 2, arrayE);
-    auto F = MatrixDynamic<T, Backend>(2, 3, arrayF);
-    auto G = MatrixDynamic<T, Backend>(2, 3, arrayG);
-    auto H = MatrixDynamic<T, Backend>(2, 2, arrayH);
+    auto E = MatrixDynamic<T, Backend>(arrayE, 3, 2);
+    auto F = MatrixDynamic<T, Backend>(arrayF, 2, 3);
+    auto G = MatrixDynamic<T, Backend>(arrayG, 2, 3);
+    auto H = MatrixDynamic<T, Backend>(arrayH, 2, 2);
 
     BOOST_CHECK_THROW(E + F, std::domain_error);
     BOOST_CHECK_THROW(F + E, std::domain_error);

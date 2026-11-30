@@ -118,7 +118,7 @@
 		{
 			"type": "shell",
 			"label": "Boost.Test を行う",
-			"command": "ASAN_OPTIONS=alloc_dealloc_mismatch=0 ${workspaceFolder}/bin/debug/test",
+			"command": "ASAN_OPTIONS=alloc_dealloc_mismatch=0 ${workspaceFolder}/bin/debug/cpp-neural-network_test",
 			"options": {
 				"cwd": "${workspaceFolder}"
 			},
