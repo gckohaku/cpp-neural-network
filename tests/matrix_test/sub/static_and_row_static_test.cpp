@@ -7,7 +7,7 @@
 #include <limits>
 #include <type_traits>
 
-#include "src/matrices/matrix_static.hpp"
+#include "src/matrices/matrix_template_base.hpp"
 #include "tests/test_matrix_sub_array_defines.hpp"
 #include "tests/test_matrix_sub_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
@@ -30,25 +30,26 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_static_and_row_static_test, Cases, Chec
     auto arrayB = MakeVectorB<T>();
 
     auto A = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayA);
-    auto B = MatrixRowStatic<T, rowAAndB, Backend>(columnAAndB, arrayB);
+    auto B = MatrixRowStatic<T, rowAAndB, Backend>(arrayB, columnAAndB);
 
-    auto expectedAPlusB = MakeExpectedVectorAAndB<T>();
+    auto expectedAMinusB = MakeExpectedVectorAMinusB<T>();
+    auto expectedBMinusA = MakeExpectedVectorBMinusA<T>();
 
-    auto acceptableErrorAPlusB = MakeAcceptableErrorVectorAAndB<T>();
+    auto acceptableErrorAMinusB = MakeAcceptableErrorVectorAMinusB<T>();
 
     for (size_t i = 0; i < elementSizeAAndB; i++) {
-        acceptableErrorAPlusB[i] *= std::numeric_limits<T>::epsilon();
+        acceptableErrorAMinusB[i] *= std::numeric_limits<T>::epsilon();
     }
 
     auto AMinusB = A - B;
     auto BMinusA = B - A;
 
-    auto typeCheckAPlusB = std::is_same<decltype(AMinusB), Matrix<T, rowAAndB, columnAAndB, Backend>>::value;
-    auto typeCheckBPlusA = std::is_same<decltype(BMinusA), Matrix<T, rowAAndB, columnAAndB, Backend>>::value;
-    BOOST_CHECK(typeCheckAPlusB);
-    BOOST_CHECK(typeCheckBPlusA);
-    CheckCloseEachVectorElement<T>(AMinusB.Elements().GetVector(), expectedAPlusB, acceptableErrorAPlusB);
-    CheckCloseEachVectorElement<T>(BMinusA.Elements().GetVector(), expectedAPlusB, acceptableErrorAPlusB);
+    auto typeCheckAMinusB = std::is_same<decltype(AMinusB), Matrix<T, rowAAndB, columnAAndB, Backend>>::value;
+    auto typeCheckBMinusA = std::is_same<decltype(BMinusA), Matrix<T, rowAAndB, columnAAndB, Backend>>::value;
+    BOOST_CHECK(typeCheckAMinusB);
+    BOOST_CHECK(typeCheckBMinusA);
+    CheckCloseEachVectorElement<T>(AMinusB.Elements().GetVector(), expectedAMinusB, acceptableErrorAMinusB);
+    CheckCloseEachVectorElement<T>(BMinusA.Elements().GetVector(), expectedBMinusA, acceptableErrorAMinusB);
 
     // 2x5
     constexpr size_t rowCAndD = 2;
@@ -59,24 +60,25 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_static_and_row_static_test, Cases, Chec
     auto arrayD = MakeVectorD<T>();
 
     auto C = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayC);
-    auto D = MatrixRowStatic<T, rowCAndD, Backend>(columnCAndD, arrayD);
+    auto D = MatrixRowStatic<T, rowCAndD, Backend>(arrayD, columnCAndD);
 
-    auto expectedCPlusD = MakeExpectedVectorCAndD<T>();
+    auto expectedCMinusD = MakeExpectedVectorCMinusD<T>();
+    auto expectedDMinusC = MakeExpectedVectorDMinusC<T>(); 
 
-    auto acceptableErrorCPlusD = MakeAcceptableErrorVectorCAndD<T>();
+    auto acceptableErrorCMinusD = MakeAcceptableErrorVectorCMinusD<T>();
     for (size_t i = 0; i < elementSizeCAndD; i++) {
-        acceptableErrorCPlusD[i] *= std::numeric_limits<T>::epsilon();
+        acceptableErrorCMinusD[i] *= std::numeric_limits<T>::epsilon();
     }
 
     auto CMinusD = C - D;
     auto DMinusC = D - C;
 
-    auto typeCheckCPlusD = std::is_same<decltype(CMinusD), Matrix<T, rowCAndD, columnCAndD, Backend>>::value;
-    auto typeCheckDPlusC = std::is_same<decltype(DMinusC), Matrix<T, rowCAndD, columnCAndD, Backend>>::value;
-    BOOST_CHECK(typeCheckCPlusD);
-    BOOST_CHECK(typeCheckDPlusC);
-    CheckCloseEachVectorElement<T>(CMinusD.Elements().GetVector(), expectedCPlusD, acceptableErrorCPlusD);
-    CheckCloseEachVectorElement<T>(DMinusC.Elements().GetVector(), expectedCPlusD, acceptableErrorCPlusD);
+    auto typeCheckCMinusD = std::is_same<decltype(CMinusD), Matrix<T, rowCAndD, columnCAndD, Backend>>::value;
+    auto typeCheckDMinusC = std::is_same<decltype(DMinusC), Matrix<T, rowCAndD, columnCAndD, Backend>>::value;
+    BOOST_CHECK(typeCheckCMinusD);
+    BOOST_CHECK(typeCheckDMinusC);
+    CheckCloseEachVectorElement<T>(CMinusD.Elements().GetVector(), expectedCMinusD, acceptableErrorCMinusD);
+    CheckCloseEachVectorElement<T>(DMinusC.Elements().GetVector(), expectedDMinusC, acceptableErrorCMinusD);
 
     // throw exception test
     // auto arrayE = MakeArrayE<T>();
@@ -86,9 +88,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_static_and_row_static_test, Cases, Chec
     auto vectorH = MakeVectorH<T>();
 
     // auto staticE = MatrixStatic<T, 3, 2>(arrayE);
-    auto rowStaticF = MatrixRowStatic<T, 2, Backend>(3, vectorF);
+    auto rowStaticF = MatrixRowStatic<T, 2, Backend>(vectorF, 3);
     auto staticG = Matrix<T, 2, 3, Backend>(arrayG);
-    auto rowStaticH = MatrixRowStatic<T, 2, Backend>(2, vectorH);
+    auto rowStaticH = MatrixRowStatic<T, 2, Backend>(vectorH, 2);
     auto staticH = Matrix<T, 2, 2, Backend>(arrayH);
 
     // BOOST_CHECK_THROW(staticE - rowStaticF, std::domain_error);

@@ -27,12 +27,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_row_static_test, Cases, CheckTypeCases)
     auto arrayA = MakeVectorA<T>();
     auto arrayB = MakeVectorB<T>();
 
-    auto A = MatrixRowStatic<T, rowAAndB, Backend>(columnAAndB, arrayA);
-    auto B = MatrixRowStatic<T, rowAAndB, Backend>(columnAAndB, arrayB);
+    auto A = MatrixRowStatic<T, rowAAndB, Backend>(arrayA, columnAAndB);
+    auto B = MatrixRowStatic<T, rowAAndB, Backend>(arrayB, columnAAndB);
 
-    auto expectedAMinusB = MakeExpectedVectorAAndB<T>();
+    auto expectedAMinusB = MakeExpectedVectorAMinusB<T>();
 
-    auto acceptableErrorAMinusB = MakeAcceptableErrorVectorAAndB<T>();
+    auto acceptableErrorAMinusB = MakeAcceptableErrorVectorAMinusB<T>();
 
     for (size_t i = 0; i < elementSizeAAndB; i++) {
         acceptableErrorAMinusB[i] *= std::numeric_limits<T>::epsilon();
@@ -52,12 +52,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_row_static_test, Cases, CheckTypeCases)
     auto arrayC = MakeVectorC<T>();
     auto arrayD = MakeVectorD<T>();
 
-    auto C = MatrixRowStatic<T, rowCAndD, Backend>(columnCAndD, arrayC);
-    auto D = MatrixRowStatic<T, rowCAndD, Backend>(columnCAndD, arrayD);
+    auto C = MatrixRowStatic<T, rowCAndD, Backend>(arrayC, columnCAndD);
+    auto D = MatrixRowStatic<T, rowCAndD, Backend>(arrayD, columnCAndD);
 
-    auto expectedCMinusD = MakeExpectedVectorCAndD<T>();
+    auto expectedCMinusD = MakeExpectedVectorCMinusD<T>();
 
-    auto acceptableErrorCMinusD = MakeAcceptableErrorVectorCAndD<T>();
+    auto acceptableErrorCMinusD = MakeAcceptableErrorVectorCMinusD<T>();
     for (size_t i = 0; i < elementSizeCAndD; i++) {
         acceptableErrorCMinusD[i] *= std::numeric_limits<T>::epsilon();
     }
@@ -74,10 +74,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_row_static_test, Cases, CheckTypeCases)
     auto arrayG = MakeVectorG<T>();
     auto arrayH = MakeVectorH<T>();
 
-    auto E = MatrixRowStatic<T, 3, Backend>(2, arrayE);
-    auto F = MatrixRowStatic<T, 2, Backend>(3, arrayF);
-    auto G = MatrixRowStatic<T, 2, Backend>(3, arrayG);
-    auto H = MatrixRowStatic<T, 2, Backend>(2, arrayH);
+    auto E = MatrixRowStatic<T, 3, Backend>(arrayE, 2);
+    auto F = MatrixRowStatic<T, 2, Backend>(arrayF, 3);
+    auto G = MatrixRowStatic<T, 2, Backend>(arrayG, 3);
+    auto H = MatrixRowStatic<T, 2, Backend>(arrayH, 2);
 
     // BOOST_CHECK_THROW(E - F, std::domain_error);
     // BOOST_CHECK_THROW(F - E, std::domain_error);

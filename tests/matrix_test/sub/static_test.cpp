@@ -7,8 +7,8 @@
 #include <limits>
 #include <type_traits>
 
-#include "src/matrices/matrix_static.hpp"
-#include "tests/test_matrix_sub_array_defines.hpp"
+#include "src/matrices/matrix_template_base.hpp"
+#include "tests/test_matrix_sub_array_defines.hpp" // IWYU pragma: keep
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
 
@@ -20,51 +20,51 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_static_test, Cases, CheckTypeCases) {
     using Backend = typename Cases::second;
 
     // 3x3
-    constexpr size_t rowAAndB = 3;
-    constexpr size_t columnAAndB = 3;
-    constexpr size_t elementSizeAAndB = rowAAndB * columnAAndB;
+    constexpr size_t rowAMinusB = 3;
+    constexpr size_t columnAMinusB = 3;
+    constexpr size_t elementSizeAMinusB = rowAMinusB * columnAMinusB;
 
     auto arrayA = MakeVectorA<T>();
     auto arrayB = MakeVectorB<T>();
 
-    auto A = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayA);
-    auto B = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayB);
+    auto A = Matrix<T, rowAMinusB, columnAMinusB, Backend>(arrayA);
+    auto B = Matrix<T, rowAMinusB, columnAMinusB, Backend>(arrayB);
 
-    auto expectedAMinusB = MakeExpectedVectorAAndB<T>();
+    auto expectedAMinusB = MakeExpectedVectorAMinusB<T>();
 
-    auto acceptableErrorAMinusB = MakeAcceptableErrorVectorAAndB<T>();
+    auto acceptableErrorAMinusB = MakeAcceptableErrorVectorAMinusB<T>();
 
-    for (size_t i = 0; i < elementSizeAAndB; i++) {
+    for (size_t i = 0; i < elementSizeAMinusB; i++) {
         acceptableErrorAMinusB[i] *= std::numeric_limits<T>::epsilon();
     }
 
     auto AMinusB = A - B;
 
-    auto typeCheckAMinusB = std::is_same<decltype(AMinusB), Matrix<T, rowAAndB, columnAAndB, Backend>>::value;
+    auto typeCheckAMinusB = std::is_same<decltype(AMinusB), Matrix<T, rowAMinusB, columnAMinusB, Backend>>::value;
     BOOST_CHECK(typeCheckAMinusB);
     CheckCloseEachVectorElement<T>(AMinusB.Elements().GetVector(), expectedAMinusB, acceptableErrorAMinusB);
 
     // 2x5
-    constexpr size_t rowCAndD = 2;
-    constexpr size_t columnCAndD = 5;
-    constexpr size_t elementSizeCAndD = rowCAndD * columnCAndD;
+    constexpr size_t rowCMinusD = 2;
+    constexpr size_t columnCMinusD = 5;
+    constexpr size_t elementSizeCMinusD = rowCMinusD * columnCMinusD;
 
     auto arrayC = MakeVectorC<T>();
     auto arrayD = MakeVectorD<T>();
 
-    auto C = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayC);
-    auto D = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayD);
+    auto C = Matrix<T, rowCMinusD, columnCMinusD, Backend>(arrayC);
+    auto D = Matrix<T, rowCMinusD, columnCMinusD, Backend>(arrayD);
 
-    auto expectedCMinusD = MakeExpectedVectorCAndD<T>();
+    auto expectedCMinusD = MakeExpectedVectorCMinusD<T>();
 
-    auto acceptableErrorCMinusD = MakeAcceptableErrorVectorCAndD<T>();
-    for (size_t i = 0; i < elementSizeCAndD; i++) {
+    auto acceptableErrorCMinusD = MakeAcceptableErrorVectorCMinusD<T>();
+    for (size_t i = 0; i < elementSizeCMinusD; i++) {
         acceptableErrorCMinusD[i] *= std::numeric_limits<T>::epsilon();
     }
 
     auto CMinusD = C - D;
 
-    auto typeCheckCMinusD = std::is_same<decltype(CMinusD), Matrix<T, rowCAndD, columnCAndD, Backend>>::value;
+    auto typeCheckCMinusD = std::is_same<decltype(CMinusD), Matrix<T, rowCMinusD, columnCMinusD, Backend>>::value;
     BOOST_CHECK(typeCheckCMinusD);
     CheckCloseEachVectorElement<T>(CMinusD.Elements().GetVector(), expectedCMinusD, acceptableErrorCMinusD);
 
