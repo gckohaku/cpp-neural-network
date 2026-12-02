@@ -73,6 +73,16 @@ struct BLAS<OpenBLASBackend, Type> {
         }
     }
 
+    
+    template <mk_concepts::WritableMatrix DstM, mk_concepts::ReadableMatrix SrcM>
+        requires(std::is_same_v<typename std::remove_cvref_t<DstM>::ElementType, Type> &&
+            std::is_same_v<typename std::remove_cvref_t<SrcM>::ElementType, Type> && CompatibleMatrixShape<DstM, SrcM>)
+    static inline void hadamard_assign(DstM& destination, const SrcM& source) {
+        // using DstNoRef = std::remove_cvref_t<DstM>;
+        // using SrcNoRef = std::remove_cvref_t<SrcM>;
+        std::ranges::transform(destination.Elements(), source.Elements(), destination.Elements().begin(), std::multiplies<>());
+    }
+
     static void add_scaled_into(std::size_t elementSize, Type* destination, const Type scaleSize, const Type* source,
         std::ptrdiff_t destinationStride = 1, std::ptrdiff_t sourceStride = 1) {
         if constexpr (mk_concepts::SingleFloatingPoint<Type>) {

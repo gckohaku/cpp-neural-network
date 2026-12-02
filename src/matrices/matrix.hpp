@@ -91,10 +91,16 @@ public:
     /* begin operator overloads declaration */
     // arithmetics compound operators
     template <mk_concepts::ReadableMatrix OppM>
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
     auto operator+=(const OppM& mat);
 
     template <mk_concepts::ReadableMatrix OppM>
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
     auto operator-=(const OppM& mat);
+
+    template <mk_concepts::ReadableMatrix OppM>
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+    auto operator*=(const OppM& mat);
 
     // element access
     constexpr ElementType& operator[](const std::size_t a, const std::size_t b);
@@ -182,8 +188,9 @@ template <typename K, size_t Row, size_t Col, typename Backend, core::Transposed
     requires mk_concepts::BLASSupported<Backend, K>
 template <typename OtherM>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OtherM>> &&
-        !std::same_as<std::remove_cvref_t<OtherM>, Matrix<K, Row, Col, Backend, State>>)
-Matrix<K, Row, Col, Backend, State>::Matrix(const OtherM& mat) : _extents(mat.Extents()), _elements(mat._elements), _span(_elements.data(), _extents) {}
+                !std::same_as<std::remove_cvref_t<OtherM>, Matrix<K, Row, Col, Backend, State>>)
+Matrix<K, Row, Col, Backend, State>::Matrix(const OtherM& mat) :
+    _extents(mat.Extents()), _elements(mat._elements), _span(_elements.data(), _extents) {}
 
 // move constructor
 template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
@@ -199,6 +206,7 @@ Matrix<K, Row, Col, Backend, State>::Matrix(Matrix<K, Row, Col, Backend, State>&
 template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
 inline auto Matrix<K, Row, Col, Backend, State>::operator+=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
@@ -216,6 +224,7 @@ inline auto Matrix<K, Row, Col, Backend, State>::operator+=(const OppM& mat) {
 template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
 inline auto Matrix<K, Row, Col, Backend, State>::operator-=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
@@ -227,6 +236,24 @@ inline auto Matrix<K, Row, Col, Backend, State>::operator-=(const OppM& mat) {
     }
 #endif
     core::BLAS<Backend, K>::subtract_assign(*this, mat);
+    return *this;
+}
+
+template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+    requires mk_concepts::BLASSupported<Backend, K>
+template <mk_concepts::ReadableMatrix OppM>
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+inline auto Matrix<K, Row, Col, Backend, State>::operator*=(const OppM& mat) {
+#if !defined(NDEBUG)
+    if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
+        std::string errorString = "Mismatch matrix size for matrix product.\n";
+        errorString += "this size    : " + this->GetSizeString() + "\n";
+        errorString += "opponent size: " + mat.GetSizeString() + ".\n";
+
+        throw std::domain_error(errorString);
+    }
+#endif
+    core::BLAS<Backend, K>::hadamard_assign(*this, mat);
     return *this;
 }
 

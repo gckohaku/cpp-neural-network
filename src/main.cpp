@@ -48,7 +48,7 @@ int main() {
 
     std::cout << "==========" << std::endl;
 
-    auto res = z - z;
+    auto res = x * z;
 
     std::cout << "res:\n" << res << std::endl;
 

@@ -8,7 +8,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-#include "src/matrices/matrix_template_base.hpp"
+#include "src/matrices/matrix.hpp" // IWYU pragma: keep
 #include "tests/test_matrix_add_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
