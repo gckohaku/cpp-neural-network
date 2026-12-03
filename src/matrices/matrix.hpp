@@ -7,11 +7,9 @@
 #include <array>
 #include <boost/operators.hpp>
 #include <cstddef>
-#include <functional>
 #include <iostream>
 #include <mdspan>
 #include <ostream>
-#include <span>
 #include <stdexcept>
 #include <type_traits>
 #include <vector>
@@ -128,8 +126,9 @@ public:
     /* end matrix unique functions declaration */
 
     /* begin matrix unique arithmetics declaration */
-    template <std::size_t OppCol, core::TransposedState OppState>
-    Matrix<K, Row, OppCol, Backend, State> Dot(const Matrix<K, Col, OppCol, Backend, OppState>& mat);
+    template <typename OppM>
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+    auto Dot(const OppM& mat);
     /* end matrix unique arithmetics declaration */
 };
 
@@ -370,13 +369,25 @@ inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::Stride(const s
 /* end matrix unique functions definition */
 
 /* begin matrix unique arithmetics definition */
-// template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
-// requires mk_concepts::BLASSupported<Backend, K>
-// template <std::size_t OppCol, core::TransposedState OppState>
-// inline Matrix<K, Row, OppCol, Backend, State> Matrix<K, Row, Col, Backend, State>::Dot(Matrix<K, Col, OppCol,
-// Backend, OppState> mat) {
+template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+    requires mk_concepts::BLASSupported<Backend, K>
+template <typename OppM>
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+inline auto Matrix<K, Row, Col, Backend, State>::Dot(const OppM& mat) {
+#if !defined(NDEBUG)
+    if (this->ColumnSize() != mat.RowSize()) {
+        std::string errorString = "Mismatch matrix size for matrix product.\n";
+        errorString += "this size    : " + this->GetSizeString() + "\n";
+        errorString += "opponent size: " + mat.GetSizeString() + ".\n";
 
-// }
+        throw std::domain_error(errorString);
+    }
+#endif
+    auto res = Matrix<K, Row, OppCol, Backend, Layout>();
+    core::BLAS<Backend, K>::gemm(CblasColMajor, CblasNoTrans, CblasNoTrans, Row, OppCol, Col, 1.0,
+        this->_elements.data(), Row, mat._elements.data(), Col, 0.0, res._elements.data(), Row);
+    return res;
+}
 /* end matrix unique arithmetics definition */
 #include "src/matrices/matrix_template_base.hpp"
 }  // namespace mknnlib::matrix

@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <limits>
 
-#include "src/matrices/matrix_static.hpp"
+#include "src/matrices/matrix.hpp"
 #include "tests/test_matrix_mul_array_defines.hpp"
 #include "tests/test_matrix_mul_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
@@ -29,7 +29,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_and_row_static_test, Cases, Chec
     auto arrayB = MakeVectorB<T>();
 
     auto A = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayA);
-    auto B = MatrixRowStatic<T, rowAAndB, Backend>(columnAAndB, arrayB);
+    auto B = MatrixRowStatic<T, rowAAndB, Backend>(arrayB, columnAAndB);
 
     auto expectedAPlusB = MakeExpectedVectorAAndB<T>();
 
@@ -46,8 +46,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_and_row_static_test, Cases, Chec
     auto typeCheckBPlusA = std::is_same<decltype(BHadamardA), Matrix<T, rowAAndB, columnAAndB, Backend>>::value;
     BOOST_CHECK(typeCheckAPlusB);
     BOOST_CHECK(typeCheckBPlusA);
-    CheckCloseEachVectorElement<T>(ArrayToVector(AHadamardB.Elements()), expectedAPlusB, acceptableErrorAPlusB);
-    CheckCloseEachVectorElement<T>(ArrayToVector(BHadamardA.Elements()), expectedAPlusB, acceptableErrorAPlusB);
+    CheckCloseEachVectorElement<T>(AHadamardB.Elements().GetVector(), expectedAPlusB, acceptableErrorAPlusB);
+    CheckCloseEachVectorElement<T>(BHadamardA.Elements().GetVector(), expectedAPlusB, acceptableErrorAPlusB);
 
     // 2x5
     constexpr size_t rowCAndD = 2;
@@ -58,7 +58,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_and_row_static_test, Cases, Chec
     auto arrayD = MakeVectorD<T>();
 
     auto C = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayC);
-    auto D = MatrixRowStatic<T, rowCAndD, Backend>(columnCAndD, arrayD);
+    auto D = MatrixRowStatic<T, rowCAndD, Backend>(arrayD, columnCAndD);
 
     auto expectedCPlusD = MakeExpectedVectorCAndD<T>();
 
@@ -74,8 +74,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_and_row_static_test, Cases, Chec
     auto typeCheckDPlusC = std::is_same<decltype(DHadamardC), Matrix<T, rowCAndD, columnCAndD, Backend>>::value;
     BOOST_CHECK(typeCheckCPlusD);
     BOOST_CHECK(typeCheckDPlusC);
-    CheckCloseEachVectorElement<T>(ArrayToVector(CHadamardD.Elements()), expectedCPlusD, acceptableErrorCPlusD);
-    CheckCloseEachVectorElement<T>(ArrayToVector(DHadamardC.Elements()), expectedCPlusD, acceptableErrorCPlusD);
+    CheckCloseEachVectorElement<T>(CHadamardD.Elements().GetVector(), expectedCPlusD, acceptableErrorCPlusD);
+    CheckCloseEachVectorElement<T>(DHadamardC.Elements().GetVector(), expectedCPlusD, acceptableErrorCPlusD);
 
     // throw exception test
     // auto arrayE = MakeArrayE<T>();
@@ -85,9 +85,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_and_row_static_test, Cases, Chec
     auto vectorH = MakeVectorH<T>();
 
     // auto staticE = MatrixStatic<T, 3, 2>(arrayE);
-    auto rowStaticF = MatrixRowStatic<T, 2, Backend>(3, vectorF);
+    auto rowStaticF = MatrixRowStatic<T, 2, Backend>(vectorF, 3);
     auto staticG = Matrix<T, 2, 3, Backend>(arrayG);
-    auto rowStaticH = MatrixRowStatic<T, 2, Backend>(2, vectorH);
+    auto rowStaticH = MatrixRowStatic<T, 2, Backend>(vectorH, 2);
     auto staticH = Matrix<T, 2, 2, Backend>(arrayH);
 
     // BOOST_CHECK_THROW(staticE * rowStaticF, std::domain_error);

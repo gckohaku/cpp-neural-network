@@ -7,7 +7,7 @@
 #include <limits>
 #include <type_traits>
 
-#include "src/matrices/matrix_static.hpp"
+#include "src/matrices/matrix.hpp"
 #include "tests/test_matrix_mul_array_defines.hpp"
 #include "tests/test_type_defines.hpp"
 
