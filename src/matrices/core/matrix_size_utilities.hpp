@@ -27,10 +27,9 @@ concept CompatibleMatrixShape = mk_concepts::MatrixLike<ML> && mk_concepts::Matr
     CompatibleShape<MatrixExtents<ML>::static_extent(0), MatrixExtents<ML>::static_extent(1),
         MatrixExtents<MR>::static_extent(0), MatrixExtents<MR>::static_extent(1)>;
 
-// template <mk_concepts::ReadableMatrix ML, mk_concepts::ReadableMatrix MR>
-// struct MatrixSameSizeOperationResult {
-
-// };
+template <typename ML, typename MR>
+concept CanDotProduct = mk_concepts::ReadableMatrix<ML> && mk_concepts::ReadableMatrix<MR> &&
+    CompatibleExtent<MatrixExtents<ML>::static_extent(1), MatrixExtents<MR>::static_extent(0)>;
 
 template <typename ML, typename MR>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<ML>> &&
@@ -39,6 +38,13 @@ using MatrixSameSizeOperationResult = Matrix<typename std::remove_cvref_t<ML>::E
     MergeExtent<MatrixExtents<ML>::static_extent(0), MatrixExtents<MR>::static_extent(0)>,
     MergeExtent<MatrixExtents<ML>::static_extent(1), MatrixExtents<MR>::static_extent(1)>,
     typename std::remove_cvref_t<ML>::MatrixBackend>;
+
+template <typename ML, typename MR>
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<ML>> &&
+                mk_concepts::ReadableMatrix<std::remove_cvref_t<MR>>)
+using MatrixDotProductResult = Matrix<typename std::remove_cvref_t<ML>::ElementType,
+    MatrixExtents<ML>::static_extent(0), MatrixExtents<MR>::static_extent(1),
+    typename std::remove_cvref_t<ML>::MatrixBackend, std::remove_cvref_t<ML>::TransposeState>;
 }  // namespace mknnlib::matrix::core
 
 #endif

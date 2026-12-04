@@ -24,6 +24,7 @@ public:
     Storage();
 
     Storage(std::array<T, Size> elements);
+    Storage(T init);
     Storage(std::vector<T> elements);
 
     // copy constructor
@@ -57,6 +58,9 @@ public:
 
 template <typename T, size_t Size>
 Storage<OpenBLASBackend, T, Size>::Storage() : _elements({}) {};
+
+template <typename T, size_t Size>
+Storage<OpenBLASBackend, T, Size>::Storage(T init) : _elements(T{init}) {};
 
 template <typename T, size_t Size>
 Storage<OpenBLASBackend, T, Size>::Storage(std::array<T, Size> elements) : _elements(elements) {};

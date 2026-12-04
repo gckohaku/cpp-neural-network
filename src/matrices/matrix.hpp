@@ -17,6 +17,7 @@
 #include "src/concept_defines/types/type_concepts.hpp"
 #include "src/concept_defines/matrices/matrix_concepts.hpp"
 #include "src/matrices/core/blas_storages/blas_storage.hpp"  // IWYU pragma: keep
+#include "src/matrices/core/matrix_size_utilities.hpp"
 #include "src/matrices/core/transposed_state.hpp"
 #include "src/matrices/core/type_utilities.hpp"
 #include "src/matrices/core/blas_dispatchers/blas_dispatchers.hpp"  // IWYU pragma: keep
@@ -43,6 +44,7 @@ public:
     using ElementType = K;
     using MdView = std::mdspan<K, MatrixExtent, std::layout_left>;
     using MatrixBackend = Backend;
+    static constexpr core::TransposedState TransposeState = State;
 
 private:
     MatrixExtent _extents;
@@ -159,7 +161,7 @@ template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::
 template <mk_concepts::SizeCompatible... Sizes>
 Matrix<K, Row, Col, Backend, State>::Matrix(Sizes... sizes)
     requires(MatrixExtent::rank_dynamic() > 0 && sizeof...(Sizes) == MatrixExtent::rank_dynamic())
-    : _extents{sizes...}, _elements{}, _span(_elements.data(), _extents) {}
+    : _extents{sizes...}, _elements(_extents.extent(0) * _extents.extent(1)), _span(_elements.data(), _extents) {}
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
     requires mk_concepts::BLASSupported<Backend, K>
@@ -383,10 +385,24 @@ inline auto Matrix<K, Row, Col, Backend, State>::Dot(const OppM& mat) {
         throw std::domain_error(errorString);
     }
 #endif
-    auto res = Matrix<K, Row, OppCol, Backend, Layout>();
-    core::BLAS<Backend, K>::gemm(CblasColMajor, CblasNoTrans, CblasNoTrans, Row, OppCol, Col, 1.0,
-        this->_elements.data(), Row, mat._elements.data(), Col, 0.0, res._elements.data(), Row);
-    return res;
+    using Result = core::MatrixDotProductResult<Matrix, OppM>;
+    constexpr bool isRowDynamic = core::MatrixExtents<Result>::static_extent(0) == std::dynamic_extent;
+    constexpr bool isColumnDynamic = core::MatrixExtents<Result>::static_extent(1) == std::dynamic_extent;
+
+    Result result = [&]() -> Result {
+        if constexpr (isRowDynamic && isColumnDynamic) {
+            return Result{this->_extents.extent(0), mat._extents.extent(1)};
+        } else if constexpr (isRowDynamic) {
+            return Result{this->_extents.extent(0)};
+        } else if constexpr (isColumnDynamic) {
+            return Result{mat._extents.extent(1)};
+        } else {
+            return Result{};
+        }
+    }();
+
+    core::BLAS<Backend, K>::dot_into(result, *this, mat);
+    return result;
 }
 /* end matrix unique arithmetics definition */
 #include "src/matrices/matrix_template_base.hpp"

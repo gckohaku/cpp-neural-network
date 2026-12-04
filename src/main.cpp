@@ -30,8 +30,7 @@ int main() {
 
     std::vector<float> c(m * n, 0.0);
 
-    auto x = Matrix<float, m, std::dynamic_extent, OpenBLASBackend>(a, k);
-
+    auto x = Matrix<float, k, std::dynamic_extent, OpenBLASBackend>(a, m);
 
     // x += z;
 
@@ -48,7 +47,7 @@ int main() {
 
     std::cout << "==========" << std::endl;
 
-    auto res = x * z;
+    auto res = z.Dot(x);
 
     std::cout << "res:\n" << res << std::endl;
 
