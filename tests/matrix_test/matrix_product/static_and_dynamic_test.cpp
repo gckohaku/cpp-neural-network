@@ -6,10 +6,7 @@
 #include <limits>
 #include <stdexcept>
 
-#include "src/matrices/matrix_column_static.hpp"
-#include "src/matrices/matrix_dynamic.hpp"
-#include "src/matrices/matrix_row_static.hpp"                           
-#include "src/matrices/matrix_static.hpp"
+#include "src/matrices/matrix.hpp"
 #include "tests/test_matrix_product_array_defines.hpp"
 #include "tests/test_matrix_product_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
@@ -38,7 +35,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_dynamic_te
     auto expectedBA = MakeExpectedVectorBA<T>();
 
     auto A = Matrix<T, row1, column1, Backend>(arrayA);
-    auto B = MatrixDynamic<T, Backend>(row1, column1, arrayB);
+    auto B = MatrixDynamic<T, Backend>(arrayB, row1, column1);
 
     auto acceptableErrorAB = MakeAcceptableErrorVectorAB<T>();
     auto acceptableErrorBA = MakeAcceptableErrorVectorBA<T>();
@@ -70,7 +67,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_dynamic_te
     auto expectedDC = MakeExpectedVectorDC<T>();
 
     auto C = Matrix<T, row2, column2, Backend>(arrayC);
-    auto D = MatrixDynamic<T, Backend>(row2, column2, arrayD);
+    auto D = MatrixDynamic<T, Backend>(arrayD, row2, column2);
 
     auto acceptableErrorCD = MakeAcceptableErrorVectorCD<T>();
     auto acceptableErrorDC = MakeAcceptableErrorVectorDC<T>();
@@ -107,7 +104,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_dynamic_te
     auto expectedFE = MakeExpectedVectorFE<T>();
 
     auto E = Matrix<T, rowE, columnE, Backend>(arrayE);
-    auto F = MatrixDynamic<T, Backend>(rowF, columnF, arrayF);
+    auto F = MatrixDynamic<T, Backend>(arrayF, rowF, columnF);
 
     auto acceptableErrorEF = MakeAcceptableErrorVectorEF<T>();
     auto acceptableErrorFE = MakeAcceptableErrorVectorFE<T>();
@@ -144,7 +141,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_dynamic_te
     auto expectedHG = MakeExpectedVectorHG<T>();
 
     auto G = Matrix<T, rowG, columnG, Backend>(arrayG);
-    auto H = MatrixDynamic<T, Backend>(rowH, columnH, arrayH);
+    auto H = MatrixDynamic<T, Backend>(arrayH, rowH, columnH);
 
     auto acceptableErrorHG = MakeAcceptableErrorVectorHG<T>();
     for (size_t i = 0; i < resultSizeHG; i++) {
@@ -172,7 +169,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_dynamic_te
     auto expectedJI = MakeExpectedVectorJI<T>();
 
     auto I = Matrix<T, rowI, columnI, Backend>(arrayI);
-    auto J = MatrixDynamic<T, Backend>(rowJ, columnJ, arrayJ);
+    auto J = MatrixDynamic<T, Backend>(arrayJ, rowJ, columnJ);
 
     auto acceptableErrorJI = MakeAcceptableErrorVectorJI<T>();
     for (size_t i = 0; i < resultSizeJI; i++) {
@@ -185,7 +182,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_dynamic_te
     BOOST_CHECK(typeCheckJI);
     CheckCloseEachVectorElement(JI.Elements().GetVector(), expectedJI, acceptableErrorJI);
 
-    auto K = MatrixDynamic<T, Backend>(rowI, columnI, std::vector<T>(arrayI.begin(), arrayI.end()));
+    auto K = MatrixDynamic<T, Backend>(std::vector<T>(arrayI.begin(), arrayI.end()), rowI, columnI );
     auto arrayL = std::array<T, elementSizeJ>();
     std::copy_n(arrayJ.begin(), elementSizeJ, arrayL.begin());
     auto L = Matrix<T, rowJ, columnJ, Backend>(arrayL);
@@ -200,12 +197,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_dynamic_te
     auto mArray = MakeArrayM<T, 3 * 2>();
     auto nArray = MakeVectorN<T>();
     auto M = Matrix<T, 3, 2, Backend>(mArray);
-    auto N = MatrixDynamic<T, Backend>(3, 3, nArray);
+    auto N = MatrixDynamic<T, Backend>(nArray, 3, 3);
 
     BOOST_CHECK_THROW(M.Dot(N), std::domain_error);
     BOOST_CHECK_NO_THROW(N.Dot(M));
 
-    auto O = MatrixDynamic<T, Backend>(3, 2, ArrayToVector<T>(mArray));
+    auto O = MatrixDynamic<T, Backend>(ArrayToVector<T>(mArray), 3, 2 );
     auto P = Matrix<T, 3, 3, Backend>(VectorToArray<T, 9>(nArray));
 
     BOOST_CHECK_THROW(O.Dot(P), std::domain_error);

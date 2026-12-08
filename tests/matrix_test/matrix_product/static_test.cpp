@@ -6,10 +6,11 @@
 #include <limits>
 #include <type_traits>
 
-#include "src/matrices/core/blas_backends.hpp"
-#include "src/matrices/matrix_template_base.hpp"
+#include "src/matrices/core/blas_backends.hpp" // IWYU pragma: keep
+#include "src/matrices/matrix.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
+#include "tests/test_matrix_product_vector_defines.hpp"
 
 using mknnlib::matrix::Matrix;
 

@@ -11,6 +11,7 @@
 #include "tests/test_matrix_add_array_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
+#include "tests/test_matrix_add_vector_defines.hpp"
 
 using mknnlib::matrix::Matrix;
 

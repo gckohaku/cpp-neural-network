@@ -19,13 +19,13 @@ std::vector<T> MakeVectorB() {
 }
 
 template <typename T>
-std::vector<T> MakeExpectedVectorAAndB() {
+std::vector<T> MakeExpectedVectorATimesB() {
     return std::vector<T>{static_cast<T>(27.03), static_cast<T>(8.4), static_cast<T>(18.36), static_cast<T>(7.98),
         static_cast<T>(7.2), static_cast<T>(19.38), static_cast<T>(4.05), static_cast<T>(11.34), static_cast<T>(5.28)};
 }
 
 template <typename T>
-std::vector<T> MakeAcceptableErrorVectorAAndB() {
+std::vector<T> MakeAcceptableErrorVectorATimesB() {
     return std::vector<T>{static_cast<T>(41.6), static_cast<T>(11.6), static_cast<T>(24.4), static_cast<T>(11.3),
         static_cast<T>(10.8), static_cast<T>(25), static_cast<T>(5.7), static_cast<T>(19.2), static_cast<T>(6.5)};
 }
@@ -46,14 +46,14 @@ std::vector<T> MakeVectorD() {
 }
 
 template <typename T>
-std::vector<T> MakeExpectedVectorCAndD() {
+std::vector<T> MakeExpectedVectorCTimesD() {
     return std::vector<T>{static_cast<T>(18.72), static_cast<T>(20.64), static_cast<T>(10.26), static_cast<T>(8.5),
         static_cast<T>(5.4), static_cast<T>(9.99), static_cast<T>(27.47), static_cast<T>(22.05), static_cast<T>(7.5),
         static_cast<T>(8.47)};
 }
 
 template <typename T>
-std::vector<T> MakeAcceptableErrorVectorCAndD() {
+std::vector<T> MakeAcceptableErrorVectorCTimesD() {
     return std::vector<T>{static_cast<T>(24.8), static_cast<T>(36.4), static_cast<T>(12.9), static_cast<T>(11.8),
         static_cast<T>(6.6), static_cast<T>(12.8), static_cast<T>(43.2), static_cast<T>(26.6), static_cast<T>(11),
         static_cast<T>(12.1)};

@@ -5,8 +5,7 @@
 #include <cstddef>
 #include <limits>
 
-#include "src/matrices/core/layout.hpp"
-#include "src/matrices/matrix_template_base.hpp"
+#include "src/matrices/matrix.hpp"
 #include "tests/test_matrix_product_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
@@ -32,7 +31,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto expectedBA = MakeExpectedVectorBA<T>();
 
     auto A = Matrix<T, row1, column1, Backend>(arrayA);
-    auto B = MatrixColumnStatic<T, column1, Backend>(row1, arrayB);
+    auto B = MatrixColumnStatic<T, column1, Backend>(arrayB, row1 );
 
     auto acceptableErrorAB = MakeAcceptableErrorVectorAB<T>();
     auto acceptableErrorBA = MakeAcceptableErrorVectorBA<T>();
@@ -45,8 +44,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto AB = A.Dot(B);
     auto BA = B.Dot(A);
 
-    auto typeCheckAB = std::is_same<decltype(AB), Matrix<T, row1, column1, Backend, mknnlib::matrix::core::MatrixColumnMajor>>::value;
-    auto typeCheckBA = std::is_same<decltype(BA), MatrixColumnStatic<T, column1, Backend, mknnlib::matrix::core::MatrixColumnMajor>>::value;
+    auto typeCheckAB = std::is_same<decltype(AB), Matrix<T, row1, column1, Backend>>::value;
+    auto typeCheckBA = std::is_same<decltype(BA), MatrixColumnStatic<T, column1, Backend>>::value;
     BOOST_CHECK(typeCheckAB);
     BOOST_CHECK(typeCheckBA);
     CheckCloseEachVectorElement<T>(AB.Elements().GetVector(), expectedAB, acceptableErrorAB);
@@ -64,7 +63,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto expectedDC = MakeExpectedVectorDC<T>();
 
     auto C = Matrix<T, row2, column2, Backend>(arrayC);
-    auto D = MatrixColumnStatic<T, column2, Backend>(row2, arrayD);
+    auto D = MatrixColumnStatic<T, column2, Backend>(arrayD, row2 );
 
     auto acceptableErrorCD = MakeAcceptableErrorVectorCD<T>();
     auto acceptableErrorDC = MakeAcceptableErrorVectorDC<T>();
@@ -101,7 +100,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto expectedFE = MakeExpectedVectorFE<T>();
 
     auto E = Matrix<T, rowE, columnE, Backend>(arrayE);
-    auto F = MatrixColumnStatic<T, columnF, Backend>(rowF, arrayF);
+    auto F = MatrixColumnStatic<T, columnF, Backend>(arrayF, rowF);
 
     auto acceptableErrorEF = MakeAcceptableErrorVectorEF<T>();
     auto acceptableErrorFE = MakeAcceptableErrorVectorFE<T>();
@@ -138,7 +137,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto expectedHG = MakeExpectedVectorHG<T>();
 
     auto G = Matrix<T, rowG, columnG, Backend>(arrayG);
-    auto H = MatrixColumnStatic<T, columnH, Backend>(rowH, arrayH);
+    auto H = MatrixColumnStatic<T, columnH, Backend>(arrayH, rowH);
 
     auto acceptableErrorHG = MakeAcceptableErrorVectorHG<T>();
     for (size_t i = 0; i < resultSizeHG; i++) {
@@ -166,7 +165,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto expectedJI = MakeExpectedVectorJI<T>();
 
     auto I = Matrix<T, rowI, columnI, Backend>(arrayI);
-    auto J = MatrixColumnStatic<T, columnJ, Backend>(rowJ, arrayJ);
+    auto J = MatrixColumnStatic<T, columnJ, Backend>(arrayJ, rowJ);
 
     auto acceptableErrorJI = MakeAcceptableErrorVectorJI<T>();
     for (size_t i = 0; i < resultSizeJI; i++) {
@@ -179,7 +178,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     BOOST_CHECK(typeCheckJI);
     CheckCloseEachVectorElement(JI.Elements().GetVector(), expectedJI, acceptableErrorJI);
 
-    auto K = MatrixColumnStatic<T, columnI, Backend>(rowI, std::vector<T>(arrayI.begin(), arrayI.end()));
+    auto K = MatrixColumnStatic<T, columnI, Backend>(std::vector<T>(arrayI.begin(), arrayI.end()), rowI );
     auto arrayL = std::array<T, elementSizeJ>();
     std::copy_n(arrayJ.begin(), elementSizeJ, arrayL.begin());
     auto L = Matrix<T, rowJ, columnJ, Backend>(arrayL);
@@ -194,7 +193,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto mArray = MakeVectorM<T>();
     auto nArray = MakeVectorN<T>();
     auto M = Matrix<T, 3, 2, Backend>(mArray);
-    auto N = MatrixColumnStatic<T, 3, Backend>(3, nArray);
+    auto N = MatrixColumnStatic<T, 3, Backend>(nArray, 3 );
 
     BOOST_CHECK_THROW(M.Dot(N), std::domain_error);
     BOOST_CHECK_NO_THROW(N.Dot(M));

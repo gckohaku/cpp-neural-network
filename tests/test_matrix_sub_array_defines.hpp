@@ -19,13 +19,13 @@ std::array<T, 3 * 3> MakeArrayB() {
 }
 
 template <typename T>
-std::array<T, 3 * 3> MakeExpectedArrayAAndB() {
+std::array<T, 3 * 3> MakeExpectedArrayAMinusB() {
     return std::array<T, 3 * 3>{static_cast<T>(-0.2), static_cast<T>(0.2), static_cast<T>(2), static_cast<T>(4.3),
         static_cast<T>(-0.6), static_cast<T>(-2.3), static_cast<T>(-1.2), static_cast<T>(-1.5), static_cast<T>(-1.7)};
 }
 
 template <typename T>
-std::array<T, 3 * 3> MakeAcceptableErrorArrayAAndB() {
+std::array<T, 3 * 3> MakeAcceptableErrorArrayAMinusB() {
     return std::array<T, 3 * 3>{static_cast<T>(8), static_cast<T>(4), static_cast<T>(8), static_cast<T>(8),
         static_cast<T>(4), static_cast<T>(8), static_cast<T>(4), static_cast<T>(8), static_cast<T>(4)};
 }
@@ -46,14 +46,14 @@ std::array<T, 2 * 5> MakeArrayD() {
 }
 
 template <typename T>
-std::array<T, 2 * 5> MakeExpectedArrayCAndD() {
+std::array<T, 2 * 5> MakeExpectedArrayCMinusD() {
     return std::array<T, 2 * 5>{static_cast<T>(1.6), static_cast<T>(-0.5), static_cast<T>(-3.9), static_cast<T>(-0.9),
         static_cast<T>(2.1), static_cast<T>(1), static_cast<T>(-2.6), static_cast<T>(2.8), static_cast<T>(0.5),
         static_cast<T>(6.6)};
 }
 
 template <typename T>
-std::array<T, 2 * 5> MakeAcceptableErrorArrayCAndD() {
+std::array<T, 2 * 5> MakeAcceptableErrorArrayCMinusD() {
     return std::array<T, 2 * 5>{static_cast<T>(8), static_cast<T>(8), static_cast<T>(8), static_cast<T>(4),
         static_cast<T>(4), static_cast<T>(4), static_cast<T>(8), static_cast<T>(8), static_cast<T>(4),
         static_cast<T>(8)};

@@ -91,7 +91,7 @@ struct BLAS<OpenBLASBackend, Type> {
         if constexpr (mk_concepts::SingleFloatingPoint<Type>) {
             cblas_sgemm(CblasColMajor, CblasNoTrans, CblasNoTrans, static_cast<blasint>(lhs.RowSize()), static_cast<blasint>(rhs.ColumnSize()), static_cast<blasint>(lhs.ColumnSize()), 1.0 , lhs.Elements().data(), static_cast<blasint>(lhs.RowSize()), rhs.Elements().data(), static_cast<blasint>(lhs.ColumnSize()), 0.0, source.Elements().data(), static_cast<blasint>(lhs.RowSize()));
         } else if constexpr (mk_concepts::DoubleFloatingPoint<Type>) {
-            cblas_dgemm(CblasColMajor, CblasNoTrans, CblasNoTrans, lhs.RowSize(), rhs.ColumnSize(), lhs.ColumnSize(), 1.0 , lhs.Elements().data(), lhs.RowSize(), rhs.Elements().data(), lhs.ColumnSize(), 0.0, source.Elements().data(), lhs.RowSize());
+            cblas_dgemm(CblasColMajor, CblasNoTrans, CblasNoTrans, static_cast<blasint>(lhs.RowSize()), static_cast<blasint>(rhs.ColumnSize()), static_cast<blasint>(lhs.ColumnSize()), 1.0 , lhs.Elements().data(), static_cast<blasint>(lhs.RowSize()), rhs.Elements().data(), static_cast<blasint>(lhs.ColumnSize()), 0.0, source.Elements().data(), static_cast<blasint>(lhs.RowSize()));
         }
     }
 
