@@ -19,6 +19,7 @@
 #include "tests/matrix_test/add/dynamic_test.cpp"
 #include "tests/matrix_test/add/static_and_row_static_test.cpp"
 #include "tests/matrix_test/add/static_and_column_static_test.cpp"
+#include "tests/matrix_test/add/static_and_dynamic_test.cpp"
 
 #include "tests/matrix_test/sub/static_test.cpp"
 #include "tests/matrix_test/sub/row_static_test.cpp"

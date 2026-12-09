@@ -70,17 +70,23 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_static_test, Cases, CheckTypeCases) {
     CheckCloseEachVectorElement<T>(CMinusD.Elements().GetVector(), expectedCMinusD, acceptableErrorCMinusD);
 
     // throw exception test
-    // auto arrayE = MakeVectorE<T>();
-    auto arrayF = MakeVectorF<T>();
-    auto arrayG = MakeVectorG<T>();
+    auto arrayE = MakeArrayE<T>();
+    auto arrayF = MakeArrayF<T>();
+    auto arrayG = MakeArrayG<T>();
+    auto arrayH = MakeArrayH<T>();
 
-    // auto E = MatrixStatic<T, 3, 2>(arrayE);
+    auto E = Matrix<T, 3, 2, Backend>(arrayE);
     auto F = Matrix<T, 2, 3, Backend>(arrayF);
     auto G = Matrix<T, 2, 3, Backend>(arrayG);
+    auto H = Matrix<T, 2, 2, Backend>(arrayH);
 
-    // BOOST_CHECK_THROW(E - F, std::domain_error);
-    // BOOST_CHECK_THROW(F - E, std::domain_error);
+    static_assert(!requires{E - F;});
+    static_assert(!requires{F - E;});
     BOOST_CHECK_NO_THROW(F - G);
     BOOST_CHECK_NO_THROW(G - F);
+    static_assert(!requires{E - H;});
+    static_assert(!requires{H - E;});
+    static_assert(!requires{F - H;});
+    static_assert(!requires{H - F;});
 }
 }  // namespace matrix_test_add
