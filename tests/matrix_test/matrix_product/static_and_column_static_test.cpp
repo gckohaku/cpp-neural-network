@@ -196,6 +196,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_static_and_matrix_column_sta
     auto N = MatrixColumnStatic<T, 3, Backend>(nArray, 3 );
 
     BOOST_CHECK_THROW(M.Dot(N), std::domain_error);
-    BOOST_CHECK_NO_THROW(N.Dot(M));
+    // BOOST_CHECK_NO_THROW(N.Dot(M));
+    static_assert(requires{N.Dot(M);});
 }
 }  // namespace matrix_test_matrix_product

@@ -6,7 +6,7 @@
 #include <limits>
 #include <type_traits>
 
-#include "src/matrices/core/blas_backends.hpp" // IWYU pragma: keep
+#include "src/matrices/core/blas_backends.hpp"  // IWYU pragma: keep
 #include "src/matrices/matrix.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
@@ -198,5 +198,16 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_add_static_test, Cases, Chec
     auto typeCheckKK = std::is_same<decltype(KK), Matrix<T, rowK, columnK, Backend>>::value;
     BOOST_CHECK(typeCheckKK);
     CheckCloseEachVectorElement(KK.Elements().GetVector(), expectedKK, acceptableErrorKK);
+
+    // static compile test
+    auto mArray = MakeVectorM<T>();
+    auto nArray = MakeVectorN<T>();
+    auto M = Matrix<T, 3, 2, Backend>(mArray);
+    auto N = Matrix<T, 3, 3, Backend>(nArray);
+
+    // BOOST_CHECK_THROW(M.Dot(N), std::domain_error);
+    static_assert(!requires { M.Dot(N); });
+    // BOOST_CHECK_NO_THROW(N.Dot(M));
+    static_assert(requires { N.Dot(M); });
 }
 }  // namespace matrix_test_matrix_product

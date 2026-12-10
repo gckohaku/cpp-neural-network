@@ -129,7 +129,8 @@ public:
 
     /* begin matrix unique arithmetics declaration */
     template <typename OppM>
-        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
+            core::CanDotProduct<Matrix, OppM>)
     auto Dot(const OppM& mat);
     /* end matrix unique arithmetics declaration */
 };
@@ -374,7 +375,8 @@ inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::Stride(const s
 template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
     requires mk_concepts::BLASSupported<Backend, K>
 template <typename OppM>
-    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
+        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
 inline auto Matrix<K, Row, Col, Backend, State>::Dot(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->ColumnSize() != mat.RowSize()) {
