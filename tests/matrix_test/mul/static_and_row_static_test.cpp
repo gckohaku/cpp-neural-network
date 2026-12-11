@@ -78,24 +78,28 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_and_row_static_test, Cases, Chec
     CheckCloseEachVectorElement<T>(DHadamardC.Elements().GetVector(), expectedCPlusD, acceptableErrorCPlusD);
 
     // throw exception test
-    // auto arrayE = MakeArrayE<T>();
+    auto arrayE = MakeArrayE<T>();
     auto vectorF = MakeVectorF<T>();
     auto arrayG = MakeArrayG<T>();
     auto arrayH = MakeArrayH<T>();
     auto vectorH = MakeVectorH<T>();
 
-    // auto staticE = MatrixStatic<T, 3, 2>(arrayE);
+    auto staticE = Matrix<T, 3, 2, Backend>(arrayE);
     auto rowStaticF = MatrixRowStatic<T, 2, Backend>(vectorF, 3);
     auto staticG = Matrix<T, 2, 3, Backend>(arrayG);
     auto rowStaticH = MatrixRowStatic<T, 2, Backend>(vectorH, 2);
     auto staticH = Matrix<T, 2, 2, Backend>(arrayH);
 
     // BOOST_CHECK_THROW(staticE * rowStaticF, std::domain_error);
+    static_assert(!requires{staticE * rowStaticF;});
     // BOOST_CHECK_THROW(rowStaticF * staticE, std::domain_error);
+    static_assert(!requires{rowStaticF * staticE;});
     BOOST_CHECK_NO_THROW(rowStaticF * staticG);
     BOOST_CHECK_NO_THROW(staticG * rowStaticF);
     // BOOST_CHECK_THROW(staticE * rowStaticH, std::domain_error);
+    static_assert(!requires{staticE * rowStaticH;});
     // BOOST_CHECK_THROW(rowStaticH * staticE, std::domain_error);
+    static_assert(!requires{rowStaticH * staticE;});
     BOOST_CHECK_THROW(rowStaticF * staticH, std::domain_error);
     BOOST_CHECK_THROW(staticH * rowStaticF, std::domain_error);
 }

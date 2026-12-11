@@ -31,9 +31,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_and_dynamic_test, Cases, CheckTy
     auto A = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayA);
     auto B = MatrixDynamic<T, Backend>(arrayB, rowAAndB, columnAAndB);
 
-    auto expectedAPlusB = MakeExpectedVectorAAndB<T>();
+    auto expectedAPlusB = MakeExpectedVectorAPlusB<T>();
 
-    auto acceptableErrorAPlusB = MakeAcceptableErrorVectorAAndB<T>();
+    auto acceptableErrorAPlusB = MakeAcceptableErrorVectorAPlusB<T>();
 
     for (size_t i = 0; i < elementSizeAAndB; i++) {
         acceptableErrorAPlusB[i] *= std::numeric_limits<T>::epsilon();
@@ -60,9 +60,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_and_dynamic_test, Cases, CheckTy
     auto C = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayC);
     auto D = MatrixDynamic<T, Backend>(arrayD, rowCAndD, columnCAndD);
 
-    auto expectedCPlusD = MakeExpectedVectorCAndD<T>();
+    auto expectedCPlusD = MakeExpectedVectorCPlusD<T>();
 
-    auto acceptableErrorCPlusD = MakeAcceptableErrorVectorCAndD<T>();
+    auto acceptableErrorCPlusD = MakeAcceptableErrorVectorCPlusD<T>();
     for (size_t i = 0; i < elementSizeCAndD; i++) {
         acceptableErrorCPlusD[i] *= std::numeric_limits<T>::epsilon();
     }

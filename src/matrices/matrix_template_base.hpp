@@ -15,9 +15,9 @@ template <typename K, size_t Row, size_t Col, typename Backend, core::Transposed
 class Matrix;
 
 // both static
-// template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState Layout = core::TransposedState::None>
-//     requires mk_concepts::BLASSupported<Backend, K>
-// using MatrixStatic = Matrix<K, Row, Col, Backend, Layout>;
+template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState Layout = core::TransposedState::None>
+    requires mk_concepts::BLASSupported<Backend, K>
+using MatrixStatic = Matrix<K, Row, Col, Backend, Layout>;
 
 template <typename K, size_t Row, size_t Col, core::TransposedState State = core::TransposedState::None>
     requires mk_concepts::BLASSupported<core::OpenBLASBackend, K>

@@ -12,7 +12,6 @@
 #include "tests/test_matrix_mul_array_defines.hpp"
 #include "tests/test_type_defines.hpp"
 
-
 using mknnlib::matrix::Matrix;
 
 namespace matrix_test_mul {
@@ -70,7 +69,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_test, Cases, CheckTypeCases) {
     CheckCloseEachVectorElement<T>(CHadamardD.Elements().GetVector(), expectedCPlusD, acceptableErrorCPlusD);
 
     // throw exception test
-   auto arrayE = MakeArrayE<T>();
+    auto arrayE = MakeArrayE<T>();
     auto arrayF = MakeArrayF<T>();
     auto arrayG = MakeArrayG<T>();
     auto arrayH = MakeArrayH<T>();
@@ -80,13 +79,13 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(mul_matrix_static_test, Cases, CheckTypeCases) {
     auto G = Matrix<T, 2, 3, Backend>(arrayG);
     auto H = Matrix<T, 2, 2, Backend>(arrayH);
 
-    static_assert(!requires{E * F;});
-    static_assert(!requires{F * E;});
+    static_assert(!requires { E * F; });
+    static_assert(!requires { F * E; });
     BOOST_CHECK_NO_THROW(F * G);
     BOOST_CHECK_NO_THROW(G * F);
-    static_assert(!requires{E * H;});
-    static_assert(!requires{H * E;});
-    static_assert(!requires{F * H;});
-    static_assert(!requires{H * F;});
+    static_assert(!requires { E * H; });
+    static_assert(!requires { H * E; });
+    static_assert(!requires { F * H; });
+    static_assert(!requires { H * F; });
 }
 }  // namespace matrix_test_mul

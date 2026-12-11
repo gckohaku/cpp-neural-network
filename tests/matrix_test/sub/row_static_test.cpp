@@ -80,11 +80,15 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_row_static_test, Cases, CheckTypeCases)
     auto H = MatrixRowStatic<T, 2, Backend>(arrayH, 2);
 
     // BOOST_CHECK_THROW(E - F, std::domain_error);
+    static_assert(!requires{E - F;});
     // BOOST_CHECK_THROW(F - E, std::domain_error);
+    static_assert(!requires{F - E;});
     BOOST_CHECK_NO_THROW(F - G);
     BOOST_CHECK_NO_THROW(G - F);
     // BOOST_CHECK_THROW(E - H, std::domain_error);
+    static_assert(!requires{E - H;});
     // BOOST_CHECK_THROW(H - E, std::domain_error);
+    static_assert(!requires{H - E;});
     BOOST_CHECK_THROW(F - H, std::domain_error);
     BOOST_CHECK_THROW(H - F, std::domain_error);
 }

@@ -91,15 +91,15 @@ public:
     /* begin operator overloads declaration */
     // arithmetics compound operators
     template <mk_concepts::ReadableMatrix OppM>
-        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> && core::CanDotProduct<Matrix, OppM>)
     auto operator+=(const OppM& mat);
 
     template <mk_concepts::ReadableMatrix OppM>
-        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> && core::CanDotProduct<Matrix, OppM>)
     auto operator-=(const OppM& mat);
 
     template <mk_concepts::ReadableMatrix OppM>
-        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> && core::CanDotProduct<Matrix, OppM>)
     auto operator*=(const OppM& mat);
 
     // element access
@@ -129,8 +129,7 @@ public:
 
     /* begin matrix unique arithmetics declaration */
     template <typename OppM>
-        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
-            core::CanDotProduct<Matrix, OppM>)
+        requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> && core::CanDotProduct<Matrix, OppM>)
     auto Dot(const OppM& mat);
     /* end matrix unique arithmetics declaration */
 };
@@ -208,7 +207,8 @@ Matrix<K, Row, Col, Backend, State>::Matrix(Matrix<K, Row, Col, Backend, State>&
 template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
-    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
+        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
 inline auto Matrix<K, Row, Col, Backend, State>::operator+=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
@@ -226,7 +226,8 @@ inline auto Matrix<K, Row, Col, Backend, State>::operator+=(const OppM& mat) {
 template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
-    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
+        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
 inline auto Matrix<K, Row, Col, Backend, State>::operator-=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
@@ -244,7 +245,8 @@ inline auto Matrix<K, Row, Col, Backend, State>::operator-=(const OppM& mat) {
 template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
-    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>>)
+    requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
+        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
 inline auto Matrix<K, Row, Col, Backend, State>::operator*=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
