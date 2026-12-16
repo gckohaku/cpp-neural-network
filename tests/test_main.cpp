@@ -21,6 +21,7 @@
 #include "tests/matrix_test/add/static_and_column_static_test.cpp"
 #include "tests/matrix_test/add/static_and_dynamic_test.cpp"
 #include "tests/matrix_test/add/row_static_and_column_static_test.cpp"
+#include "tests/matrix_test/add/row_static_and_dynamic_test.cpp"
 
 #include "tests/matrix_test/sub/static_test.cpp"
 #include "tests/matrix_test/sub/row_static_test.cpp"
@@ -29,6 +30,8 @@
 #include "tests/matrix_test/sub/static_and_row_static_test.cpp"
 #include "tests/matrix_test/sub/static_and_column_static_test.cpp"
 #include "tests/matrix_test/sub/static_and_dynamic_test.cpp"
+#include "tests/matrix_test/sub/row_static_and_column_static_test.cpp"
+#include "tests/matrix_test/sub/row_static_and_dynamic_test.cpp"
 
 #include "tests/matrix_test/mul/static_test.cpp"
 #include "tests/matrix_test/mul/row_static_test.cpp"
@@ -37,4 +40,6 @@
 #include "tests/matrix_test/mul/static_and_row_static_test.cpp"
 #include "tests/matrix_test/mul/static_and_column_static_test.cpp"
 #include "tests/matrix_test/mul/static_and_dynamic_test.cpp"
+#include "tests/matrix_test/mul/row_static_and_column_static_test.cpp"
+#include "tests/matrix_test/mul/row_static_and_dynamic_test.cpp"
 

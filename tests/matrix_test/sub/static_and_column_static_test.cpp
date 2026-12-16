@@ -91,22 +91,22 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(sub_matrix_static_and_column_static_test, Cases, C
     auto vectorH = MakeVectorH<T>();
 
     auto staticE = Matrix<T, 3, 2, Backend>(arrayE);
-    auto rowStaticF = MatrixColumnStatic<T, 3, Backend>(vectorF, 2);
+    auto columnStaticF = MatrixColumnStatic<T, 3, Backend>(vectorF, 2);
     auto staticG = Matrix<T, 2, 3, Backend>(arrayG);
-    auto rowStaticH = MatrixColumnStatic<T, 2, Backend>(vectorH, 2);
+    auto columnStaticH = MatrixColumnStatic<T, 2, Backend>(vectorH, 2);
     auto staticH = Matrix<T, 2, 2, Backend>(arrayH);
 
     // BOOST_CHECK_THROW(staticE - rowStaticF, std::domain_error);
-    static_assert(!requires{staticE - rowStaticF;});
+    static_assert(!requires{staticE - columnStaticF;});
     // BOOST_CHECK_THROW(rowStaticF - staticE, std::domain_error);
-    static_assert(!requires{rowStaticF - staticE;});
-    BOOST_CHECK_NO_THROW(rowStaticF - staticG);
-    BOOST_CHECK_NO_THROW(staticG - rowStaticF);
-    BOOST_CHECK_THROW(staticE - rowStaticH, std::domain_error);
-    BOOST_CHECK_THROW(rowStaticH - staticE, std::domain_error);
+    static_assert(!requires{columnStaticF - staticE;});
+    BOOST_CHECK_NO_THROW(columnStaticF - staticG);
+    BOOST_CHECK_NO_THROW(staticG - columnStaticF);
+    BOOST_CHECK_THROW(staticE - columnStaticH, std::domain_error);
+    BOOST_CHECK_THROW(columnStaticH - staticE, std::domain_error);
     // BOOST_CHECK_THROW(rowStaticF - staticH, std::domain_error);
-    static_assert(!requires{rowStaticF - staticH;});
+    static_assert(!requires{columnStaticF - staticH;});
     // BOOST_CHECK_THROW(staticH - rowStaticF, std::domain_error);
-    static_assert(!requires{staticH - rowStaticF;});
+    static_assert(!requires{staticH - columnStaticF;});
 }
 }  // namespace matrix_test_add
