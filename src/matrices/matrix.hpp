@@ -410,6 +410,7 @@ inline auto Matrix<K, Row, Col, Backend, State>::Dot(const OppM& mat) {
 }
 /* end matrix unique arithmetics definition */
 #include "src/matrices/matrix_template_base.hpp"
+#include "src/matrices/matrix_view.hpp"
 }  // namespace mknnlib::matrix
 
 #endif

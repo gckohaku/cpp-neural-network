@@ -16,6 +16,7 @@
         "Dont",
         "Eigen",
         "hadamard",
+        "initializable",
         "mdspan",
         "mknnlib",
         "multipliable",
