@@ -44,7 +44,7 @@ template <typename ML, typename MR>
                 mk_concepts::ReadableMatrix<std::remove_cvref_t<MR>>)
 using MatrixDotProductResult = Matrix<typename std::remove_cvref_t<ML>::ElementType,
     MatrixExtents<ML>::static_extent(0), MatrixExtents<MR>::static_extent(1),
-    typename std::remove_cvref_t<ML>::MatrixBackend, std::remove_cvref_t<ML>::TransposeState>;
+    typename std::remove_cvref_t<ML>::MatrixBackend>;
 }  // namespace mknnlib::matrix::core
 
 #endif

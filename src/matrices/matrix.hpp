@@ -24,17 +24,17 @@
 #include "src/matrices/matrix_binary_operators.hpp"                 // IWYU pragma: keep
 
 namespace mknnlib::matrix {
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 class Matrix;
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-std::ostream& operator<<(std::ostream& os, const Matrix<K, Row, Col, Backend, State>& mat);
+std::ostream& operator<<(std::ostream& os, const Matrix<K, Row, Col, Backend>& mat);
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 class Matrix {
-    template <typename T, std::size_t FRow, std::size_t FCol, typename FBackend, core::TransposedState FState>
+    template <typename T, std::size_t FRow, std::size_t FCol, typename FBackend>
         requires mk_concepts::BLASSupported<FBackend, T>
     friend class Matrix;
 
@@ -44,7 +44,6 @@ public:
     using ElementType = K;
     using MdView = std::mdspan<K, MatrixExtent, std::layout_left>;
     using MatrixBackend = Backend;
-    static constexpr core::TransposedState TransposeState = State;
 
 private:
     MatrixExtent _extents;
@@ -136,67 +135,67 @@ public:
 
 /* begin constructors definition */
 // both static
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-Matrix<K, Row, Col, Backend, State>::Matrix()
+Matrix<K, Row, Col, Backend>::Matrix()
     requires(MatrixExtent::rank_dynamic() == 0)
     : _extents{}, _elements{}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <std::size_t ArrSize>
-Matrix<K, Row, Col, Backend, State>::Matrix(std::array<K, ArrSize> elements)
+Matrix<K, Row, Col, Backend>::Matrix(std::array<K, ArrSize> elements)
     requires(MatrixExtent::rank_dynamic() == 0 && ArrSize == Row * Col)
     : _extents{}, _elements{elements}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-Matrix<K, Row, Col, Backend, State>::Matrix(std::vector<K> elements)
+Matrix<K, Row, Col, Backend>::Matrix(std::vector<K> elements)
     requires(MatrixExtent::rank_dynamic() == 0)
     : _extents{}, _elements{elements}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
 
 // dynamic included
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::SizeCompatible... Sizes>
-Matrix<K, Row, Col, Backend, State>::Matrix(Sizes... sizes)
+Matrix<K, Row, Col, Backend>::Matrix(Sizes... sizes)
     requires(MatrixExtent::rank_dynamic() > 0 && sizeof...(Sizes) == MatrixExtent::rank_dynamic())
     : _extents{sizes...}, _elements(_extents.extent(0) * _extents.extent(1)), _span(_elements.data(), _extents) {}
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <std::size_t ArrSize, mk_concepts::SizeCompatible... Sizes>
-Matrix<K, Row, Col, Backend, State>::Matrix(std::array<K, ArrSize> elements, Sizes... sizes)
+Matrix<K, Row, Col, Backend>::Matrix(std::array<K, ArrSize> elements, Sizes... sizes)
     requires(MatrixExtent::rank_dynamic() > 0 && sizeof...(Sizes) == MatrixExtent::rank_dynamic())
     : _extents{sizes...}, _elements{elements}, _span(_elements.data(), _extents) {}
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::SizeCompatible... Sizes>
-Matrix<K, Row, Col, Backend, State>::Matrix(std::vector<K> elements, Sizes... sizes)
+Matrix<K, Row, Col, Backend>::Matrix(std::vector<K> elements, Sizes... sizes)
     requires(MatrixExtent::rank_dynamic() > 0 && sizeof...(Sizes) == MatrixExtent::rank_dynamic())
     : _extents{sizes...}, _elements{elements}, _span(_elements.data(), _extents) {}
 
 // copy constructor
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-Matrix<K, Row, Col, Backend, State>::Matrix(const Matrix<K, Row, Col, Backend, State>& mat) :
+Matrix<K, Row, Col, Backend>::Matrix(const Matrix<K, Row, Col, Backend>& mat) :
     _extents{mat._extents}, _elements(mat._elements), _span(_elements.data(), _extents) {
     // std::cout << "called copy constructor" << std::endl;
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <typename OtherM>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OtherM>> &&
-                !std::same_as<std::remove_cvref_t<OtherM>, Matrix<K, Row, Col, Backend, State>>)
-Matrix<K, Row, Col, Backend, State>::Matrix(const OtherM& mat) :
+                !std::same_as<std::remove_cvref_t<OtherM>, Matrix<K, Row, Col, Backend>>)
+Matrix<K, Row, Col, Backend>::Matrix(const OtherM& mat) :
     _extents(mat.Extents()), _elements(mat._elements), _span(_elements.data(), _extents) {}
 
 // move constructor
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-Matrix<K, Row, Col, Backend, State>::Matrix(Matrix<K, Row, Col, Backend, State>&& mat) :
+Matrix<K, Row, Col, Backend>::Matrix(Matrix<K, Row, Col, Backend>&& mat) :
     _extents{mat._extents}, _elements(std::move(mat._elements)), _span(_elements.data(), _extents) {
     // std::cout << "called move constructor" << std::endl;
 }
@@ -204,12 +203,12 @@ Matrix<K, Row, Col, Backend, State>::Matrix(Matrix<K, Row, Col, Backend, State>&
 
 /* begin operator overloads definition */
 // arithmetics compound operators
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
-        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
-inline auto Matrix<K, Row, Col, Backend, State>::operator+=(const OppM& mat) {
+        core::CanDotProduct<Matrix<K, Row, Col, Backend>, OppM>)
+inline auto Matrix<K, Row, Col, Backend>::operator+=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
         std::string errorString = "Mismatch matrix size for matrix product.\n";
@@ -223,12 +222,12 @@ inline auto Matrix<K, Row, Col, Backend, State>::operator+=(const OppM& mat) {
     return *this;
 }
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
-        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
-inline auto Matrix<K, Row, Col, Backend, State>::operator-=(const OppM& mat) {
+        core::CanDotProduct<Matrix<K, Row, Col, Backend>, OppM>)
+inline auto Matrix<K, Row, Col, Backend>::operator-=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
         std::string errorString = "Mismatch matrix size for matrix product.\n";
@@ -242,12 +241,12 @@ inline auto Matrix<K, Row, Col, Backend, State>::operator-=(const OppM& mat) {
     return *this;
 }
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::ReadableMatrix OppM>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
-        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
-inline auto Matrix<K, Row, Col, Backend, State>::operator*=(const OppM& mat) {
+        core::CanDotProduct<Matrix<K, Row, Col, Backend>, OppM>)
+inline auto Matrix<K, Row, Col, Backend>::operator*=(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->RowSize() != mat.RowSize() || this->ColumnSize() != mat.ColumnSize()) {
         std::string errorString = "Mismatch matrix size for matrix product.\n";
@@ -262,24 +261,24 @@ inline auto Matrix<K, Row, Col, Backend, State>::operator*=(const OppM& mat) {
 }
 
 // element access
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr auto Matrix<K, Row, Col, Backend, State>::operator[](const std::size_t row, const std::size_t column)
+inline constexpr auto Matrix<K, Row, Col, Backend>::operator[](const std::size_t row, const std::size_t column)
     -> ElementType& {
     return this->_span[row, column];
 }
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr auto Matrix<K, Row, Col, Backend, State>::operator[](
+inline constexpr auto Matrix<K, Row, Col, Backend>::operator[](
     const std::size_t row, const std::size_t column) const -> const ElementType& {
     return this->_span[row, column];
 }
 
 // ostream
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-std::ostream& operator<<(std::ostream& os, const Matrix<K, Row, Col, Backend, State>& mat) {
+std::ostream& operator<<(std::ostream& os, const Matrix<K, Row, Col, Backend>& mat) {
     for (size_t i = 0; i < mat._extents.extent(0); i++) {
         for (size_t j = 0; j < mat._extents.extent(1); j++) {
             os << mat._span[i, j] << " ";
@@ -291,95 +290,95 @@ std::ostream& operator<<(std::ostream& os, const Matrix<K, Row, Col, Backend, St
 /* end operator overloads definition */
 
 /* begin matrix unique functions definition */
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-std::string Matrix<K, Row, Col, Backend, State>::GetSizeString() const {
+std::string Matrix<K, Row, Col, Backend>::GetSizeString() const {
     return "(" + std::to_string(_extents.extent(0)) + ", " + std::to_string(_extents.extent(1)) + ")";
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr auto Matrix<K, Row, Col, Backend, State>::Elements() noexcept
+inline constexpr auto Matrix<K, Row, Col, Backend>::Elements() noexcept
     -> core::Storage<Backend, K, core::MatrixElementSize<MatrixExtent>>& {
     return this->_elements;
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr auto Matrix<K, Row, Col, Backend, State>::Elements() const noexcept
+inline constexpr auto Matrix<K, Row, Col, Backend>::Elements() const noexcept
     -> const core::Storage<Backend, K, core::MatrixElementSize<MatrixExtent>>& {
     return this->_elements;
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::Extent(const std::size_t index) {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::Extent(const std::size_t index) {
     return _extents.extent(index);
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::Extent(const std::size_t index) const {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::Extent(const std::size_t index) const {
     return _extents.extent(index);
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::extents<std::size_t, Row, Col> Matrix<K, Row, Col, Backend, State>::Extents() {
+inline constexpr std::extents<std::size_t, Row, Col> Matrix<K, Row, Col, Backend>::Extents() {
     return _extents;
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::extents<std::size_t, Row, Col> Matrix<K, Row, Col, Backend, State>::Extents() const {
+inline constexpr std::extents<std::size_t, Row, Col> Matrix<K, Row, Col, Backend>::Extents() const {
     return _extents;
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::RowSize() {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::RowSize() {
     return _extents.extent(0);
 }
 
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::RowSize() const {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::RowSize() const {
     return _extents.extent(0);
 }
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::ColumnSize() {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::ColumnSize() {
     return _extents.extent(1);
 }
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::ColumnSize() const {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::ColumnSize() const {
     return _extents.extent(1);
 }
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::ElementSize() {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::ElementSize() {
     return _extents.extent(0) * _extents.extent(1);
 }
 
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr std::size_t Matrix<K, Row, Col, Backend, State>::Stride(const std::size_t index) {
+inline constexpr std::size_t Matrix<K, Row, Col, Backend>::Stride(const std::size_t index) {
     return _span.stride(index);
 }
 
 /* end matrix unique functions definition */
 
 /* begin matrix unique arithmetics definition */
-template <typename K, std::size_t Row, std::size_t Col, typename Backend, core::TransposedState State>
+template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <typename OppM>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OppM>> &&
-        core::CanDotProduct<Matrix<K, Row, Col, Backend, State>, OppM>)
-inline auto Matrix<K, Row, Col, Backend, State>::Dot(const OppM& mat) {
+        core::CanDotProduct<Matrix<K, Row, Col, Backend>, OppM>)
+inline auto Matrix<K, Row, Col, Backend>::Dot(const OppM& mat) {
 #if !defined(NDEBUG)
     if (this->ColumnSize() != mat.RowSize()) {
         std::string errorString = "Mismatch matrix size for matrix product.\n";

@@ -10,75 +10,75 @@
 
 namespace mknnlib::matrix {
 // primary
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 class Matrix;
 
 // both static
-template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState Layout = core::TransposedState::None>
+template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-using MatrixStatic = Matrix<K, Row, Col, Backend, Layout>;
+using MatrixStatic = Matrix<K, Row, Col, Backend>;
 
-template <typename K, size_t Row, size_t Col, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Row, size_t Col>
     requires mk_concepts::BLASSupported<core::OpenBLASBackend, K>
-using MatrixStaticOpen = Matrix<K, Row, Col, core::OpenBLASBackend, State>;
+using MatrixStaticOpen = Matrix<K, Row, Col, core::OpenBLASBackend>;
 
-template <typename K, size_t Row, size_t Col, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Row, size_t Col>
     requires mk_concepts::BLASSupported<core::CuBLASBackend, K>
-using MatrixStaticCu = Matrix<K, Row, Col, core::CuBLASBackend, State>;
+using MatrixStaticCu = Matrix<K, Row, Col, core::CuBLASBackend>;
 
 // row static
 // template <typename K, size_t Row, typename Backend, typename Layout>
 //     requires mk_concepts::BLASSupported<Backend, K>
 // class Matrix<K, Row, std::dynamic_extent, Backend, Layout>;
 
-template <typename K, size_t Row, typename Backend, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Row, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-using MatrixRowStatic = Matrix<K, Row, std::dynamic_extent, Backend, State>;
+using MatrixRowStatic = Matrix<K, Row, std::dynamic_extent, Backend>;
 
-template <typename K, size_t Row, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Row>
     requires mk_concepts::BLASSupported<core::OpenBLASBackend, K>
-using MatrixRowStaticOpen = Matrix<K, Row, std::dynamic_extent, core::OpenBLASBackend, State>;
+using MatrixRowStaticOpen = Matrix<K, Row, std::dynamic_extent, core::OpenBLASBackend>;
 
-template <typename K, size_t Row, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Row>
     requires mk_concepts::BLASSupported<core::CuBLASBackend, K>
-using MatrixRowStaticCu = Matrix<K, Row, std::dynamic_extent, core::CuBLASBackend, State>;
+using MatrixRowStaticCu = Matrix<K, Row, std::dynamic_extent, core::CuBLASBackend>;
 
 // column static
 // template <typename K, size_t Col, typename Backend, typename Layout>
 //     requires mk_concepts::BLASSupported<Backend, K>
 // class Matrix<K, std::dynamic_extent, Col, Backend, Layout>;
 
-template <typename K, size_t Col, typename Backend, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-using MatrixColumnStatic = Matrix<K, std::dynamic_extent, Col, Backend, State>;
+using MatrixColumnStatic = Matrix<K, std::dynamic_extent, Col, Backend>;
 
-template <typename K, size_t Col, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Col>
     requires mk_concepts::BLASSupported<core::OpenBLASBackend, K>
-using MatrixColumnStaticOpen = Matrix<K, std::dynamic_extent, Col, core::OpenBLASBackend, State>;
+using MatrixColumnStaticOpen = Matrix<K, std::dynamic_extent, Col, core::OpenBLASBackend>;
 
-template <typename K, size_t Col, core::TransposedState State = core::TransposedState::None>
+template <typename K, size_t Col>
     requires mk_concepts::BLASSupported<core::CuBLASBackend, K>
-using MatrixColumnStaticCu = Matrix<K, std::dynamic_extent, Col, core::CuBLASBackend, State>;
+using MatrixColumnStaticCu = Matrix<K, std::dynamic_extent, Col, core::CuBLASBackend>;
 
 // both dynamic
 // template <typename K, typename Backend, typename Layout>
 //     requires mk_concepts::BLASSupported<Backend, K>
 // class Matrix<K, std::dynamic_extent, std::dynamic_extent, Backend, Layout>;
 
-template <typename K, typename Backend, core::TransposedState State = core::TransposedState::None>
+template <typename K, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-using MatrixDynamic = Matrix<K, std::dynamic_extent, std::dynamic_extent, Backend, State>;
+using MatrixDynamic = Matrix<K, std::dynamic_extent, std::dynamic_extent, Backend>;
 
-template <typename K, core::TransposedState State = core::TransposedState::None>
+template <typename K>
     requires mk_concepts::BLASSupported<core::OpenBLASBackend, K>
-using MatrixDynamicOpen = Matrix<K, std::dynamic_extent, std::dynamic_extent, core::OpenBLASBackend, State>;
+using MatrixDynamicOpen = Matrix<K, std::dynamic_extent, std::dynamic_extent, core::OpenBLASBackend>;
 
-template <typename K, core::TransposedState State = core::TransposedState::None>
+template <typename K>
     requires mk_concepts::BLASSupported<core::CuBLASBackend, K>
-using MatrixDynamicCu = Matrix<K, std::dynamic_extent, std::dynamic_extent, core::CuBLASBackend, State>;
+using MatrixDynamicCu = Matrix<K, std::dynamic_extent, std::dynamic_extent, core::CuBLASBackend>;
 
-// template <typename K, size_t Row, size_t Col, typename Backend, core::TransposedState Layout>
+// template <typename K, size_t Row, size_t Col, typename Backend>
 // struct MatrixTranspose_base {
 //     using type = Matrix<K, Col, Row, Backend, core::MatrixTransposeOrderLayout_t<Layout>>;
 // };

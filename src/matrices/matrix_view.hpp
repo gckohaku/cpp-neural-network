@@ -7,10 +7,10 @@
 #include "src/matrices/matrix_slice.hpp"
 
 namespace mknnlib::matrix {
-template <typename K, typename Extents, typename Layout, typename Backend, core::TransposedState State>
+template <typename K, typename Extents, core::TransposedState State, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 class MatrixView {
-    template <typename T, std::size_t FRow, std::size_t FCol, typename FBackend, core::TransposedState FState>
+    template <typename T, std::size_t FRow, std::size_t FCol, core::TransposedState FState, typename FBackend>
         requires mk_concepts::BLASSupported<FBackend, T>
     friend class Matrix;
 
@@ -44,11 +44,11 @@ public:
 };
 
 /* begin constructors definition */
-template <typename K, typename Extents, typename Layout, typename Backend, core::TransposedState State>
+template <typename K, typename Extents, core::TransposedState State, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <typename Src>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<Src>>)
-MatrixView<K, Extents, Layout, Backend, State>::MatrixView(Src&& mat, MatrixSlice slice)
+MatrixView<K, Extents, State, Backend>::MatrixView(Src&& mat, MatrixSlice slice)
     requires(MatrixExtent::rank_dynamic() == 0)
     : _extents{Extents{}} {}
 /* end constructors definition */
