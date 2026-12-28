@@ -52,16 +52,11 @@ public:
     // move constructor
     MatrixView(MatrixView&&);
     /* end constructors declaration */
-};
 
-/* begin constructors definition */
-// template <typename K, typename Extents, core::TransposedState State, typename Backend>
-//     requires mk_concepts::BLASSupported<Backend, K>
-// template <typename Src>
-//     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<Src>>)
-// MatrixView<K, Extents, State, Backend>::MatrixView(Src&& mat, MatrixSlice slice)
-//     requires(MatrixExtent::rank_dynamic() == 0)
-//     : _extents{Extents{}} {}
+    /* begin operator overloads declaration */
+    // arithmetics compound operators
+    /* end operator overloads declaration */
+};
 
 // copy constructor
 template <typename K, typename Extents, core::TransposedState State, typename Backend>

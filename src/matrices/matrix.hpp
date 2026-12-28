@@ -18,7 +18,7 @@
 #include "src/concept_defines/matrices/matrix_concepts.hpp"
 #include "src/matrices/core/blas_storages/blas_storage.hpp"  // IWYU pragma: keep
 #include "src/matrices/core/matrix_size_utilities.hpp"
-#include "src/matrices/core/transposed_state.hpp"
+#include "src/matrices/core/transposed_state.hpp"  // IWYU pragma: keep
 #include "src/matrices/core/type_utilities.hpp"
 #include "src/matrices/core/blas_dispatchers/blas_dispatchers.hpp"  // IWYU pragma: keep
 #include "src/matrices/matrix_binary_operators.hpp"                 // IWYU pragma: keep
@@ -270,8 +270,8 @@ inline constexpr auto Matrix<K, Row, Col, Backend>::operator[](const std::size_t
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
-inline constexpr auto Matrix<K, Row, Col, Backend>::operator[](
-    const std::size_t row, const std::size_t column) const -> const ElementType& {
+inline constexpr auto Matrix<K, Row, Col, Backend>::operator[](const std::size_t row, const std::size_t column) const
+    -> const ElementType& {
     return this->_span[row, column];
 }
 
