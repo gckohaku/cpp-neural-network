@@ -5,7 +5,7 @@
 #include <cstddef>
 #include <limits>
 
-#include "src/matrices/matrix_template_base.hpp"
+#include "src/matrices/matrix.hpp"  // IWYU pragma: keep
 #include "tests/test_matrix_product_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
@@ -28,8 +28,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_dynamic_test, Cases, CheckTy
 
     auto expectedAB = MakeExpectedVectorAB<T>();
     auto expectedBA = MakeExpectedVectorBA<T>();
-    auto A = MatrixDynamic<T, Backend>(row1, column1, arrayA);
-    auto B = MatrixDynamic<T, Backend>(row1, column1, arrayB);
+    auto A = MatrixDynamic<T, Backend>(arrayA, row1, column1);
+    auto B = MatrixDynamic<T, Backend>(arrayB, row1, column1);
 
     auto acceptableErrorAB = MakeAcceptableErrorVectorAB<T>();
     auto acceptableErrorBA = MakeAcceptableErrorVectorBA<T>();
@@ -60,8 +60,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_dynamic_test, Cases, CheckTy
     auto expectedCD = MakeExpectedVectorCD<T>();
     auto expectedDC = MakeExpectedVectorDC<T>();
 
-    auto C = MatrixDynamic<T, Backend>(row2, column2, arrayC);
-    auto D = MatrixDynamic<T, Backend>(row2, column2, arrayD);
+    auto C = MatrixDynamic<T, Backend>(arrayC, row2, column2);
+    auto D = MatrixDynamic<T, Backend>(arrayD, row2, column2);
 
     auto acceptableErrorCD = MakeAcceptableErrorVectorCD<T>();
     auto acceptableErrorDC = MakeAcceptableErrorVectorDC<T>();
@@ -94,8 +94,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_dynamic_test, Cases, CheckTy
 
     auto expectedEF = MakeExpectedVectorEF<T>();
     auto expectedFE = MakeExpectedVectorFE<T>();
-    auto E = MatrixDynamic<T, Backend>(rowE, columnE, arrayE);
-    auto F = MatrixDynamic<T, Backend>(rowF, columnF, arrayF);
+    auto E = MatrixDynamic<T, Backend>(arrayE, rowE, columnE);
+    auto F = MatrixDynamic<T, Backend>(arrayF, rowF, columnF);
 
     auto acceptableErrorEF = MakeAcceptableErrorVectorEF<T>();
     auto acceptableErrorFE = MakeAcceptableErrorVectorFE<T>();
@@ -128,8 +128,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_dynamic_test, Cases, CheckTy
     auto arrayH = MakeVectorH<T>();
 
     auto expectedHG = MakeExpectedVectorHG<T>();
-    auto G = MatrixDynamic<T, Backend>(rowG, columnG, arrayG);
-    auto H = MatrixDynamic<T, Backend>(rowH, columnH, arrayH);
+    auto G = MatrixDynamic<T, Backend>(arrayG, rowG, columnG);
+    auto H = MatrixDynamic<T, Backend>(arrayH, rowH, columnH);
 
     auto acceptableErrorHG = MakeAcceptableErrorVectorHG<T>();
     for (size_t i = 0; i < resultSizeHG; i++) {
@@ -154,8 +154,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_dynamic_test, Cases, CheckTy
 
     auto expectedJI = MakeExpectedVectorJI<T>();
 
-    auto I = MatrixDynamic<T, Backend>(rowI, columnI, arrayI);
-    auto J = MatrixDynamic<T, Backend>(rowJ, columnJ, arrayJ);
+    auto I = MatrixDynamic<T, Backend>(arrayI, rowI, columnI);
+    auto J = MatrixDynamic<T, Backend>(arrayJ, rowJ, columnJ);
 
     auto acceptableErrorJI = MakeAcceptableErrorVectorJI<T>();
     for (size_t i = 0; i < resultSizeJI; i++) {
@@ -176,7 +176,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_dynamic_test, Cases, CheckTy
 
     auto expectedKK = MakeExpectedVectorKK<T>();
 
-    auto K = MatrixDynamic<T, Backend>(rowK, columnK, arrayK);
+    auto K = MatrixDynamic<T, Backend>(arrayK, rowK, columnK);
 
     auto acceptableErrorKK = MakeAcceptableErrorVectorKK<T>();
     for (size_t i = 0; i < elementSizeK; i++) {
@@ -191,10 +191,10 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_dynamic_test, Cases, CheckTy
     // throw exception test
     auto mArray = MakeVectorM<T>();
     auto nArray = MakeVectorN<T>();
-    auto M = MatrixDynamic<T, Backend>(3, 2, mArray);
-    auto N = MatrixDynamic<T, Backend>(3, 3, nArray);
+    auto M = MatrixDynamic<T, Backend>(mArray, 3, 2);
+    auto N = MatrixDynamic<T, Backend>(nArray, 3, 3);
 
     BOOST_CHECK_THROW(M.Dot(N), std::domain_error);
     BOOST_CHECK_NO_THROW(N.Dot(M));
 }
-}
+}  // namespace matrix_test_matrix_product

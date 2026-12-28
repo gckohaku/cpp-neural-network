@@ -7,10 +7,11 @@
 #include <limits>
 #include <type_traits>
 
-#include "src/matrices/matrix_static.hpp"
+#include "src/matrices/matrix.hpp" // IWYU pragma: keep
 #include "tests/test_matrix_add_array_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
+#include "tests/test_matrix_add_vector_defines.hpp"
 
 using mknnlib::matrix::Matrix;
 
@@ -30,9 +31,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_test, Cases, CheckTypeCases) {
     auto A = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayA);
     auto B = Matrix<T, rowAAndB, columnAAndB, Backend>(arrayB);
 
-    auto expectedAPlusB = MakeExpectedVectorAAndB<T>();
+    auto expectedAPlusB = MakeExpectedVectorAPlusB<T>();
 
-    auto acceptableErrorAPlusB = MakeAcceptableErrorVectorAAndB<T>();
+    auto acceptableErrorAPlusB = MakeAcceptableErrorVectorAPlusB<T>();
 
     for (size_t i = 0; i < elementSizeAAndB; i++) {
         acceptableErrorAPlusB[i] *= std::numeric_limits<T>::epsilon();
@@ -55,9 +56,9 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_test, Cases, CheckTypeCases) {
     auto C = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayC);
     auto D = Matrix<T, rowCAndD, columnCAndD, Backend>(arrayD);
 
-    auto expectedCPlusD = MakeExpectedVectorCAndD<T>();
+    auto expectedCPlusD = MakeExpectedVectorCPlusD<T>();
 
-    auto acceptableErrorCPlusD = MakeAcceptableErrorVectorCAndD<T>();
+    auto acceptableErrorCPlusD = MakeAcceptableErrorVectorCPlusD<T>();
     for (size_t i = 0; i < elementSizeCAndD; i++) {
         acceptableErrorCPlusD[i] *= std::numeric_limits<T>::epsilon();
     }
@@ -69,17 +70,23 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_static_test, Cases, CheckTypeCases) {
     CheckCloseEachVectorElement<T>(CPlusD.Elements().GetVector(), expectedCPlusD, acceptableErrorCPlusD);
 
     // throw exception test
-    // auto arrayE = MakeArrayE<T>();
+    auto arrayE = MakeArrayE<T>();
     auto arrayF = MakeArrayF<T>();
     auto arrayG = MakeArrayG<T>();
+    auto arrayH = MakeArrayH<T>();
 
-    // auto E = MatrixStatic<T, 3, 2>(arrayE);
+    auto E = Matrix<T, 3, 2, Backend>(arrayE);
     auto F = Matrix<T, 2, 3, Backend>(arrayF);
     auto G = Matrix<T, 2, 3, Backend>(arrayG);
+    auto H = Matrix<T, 2, 2, Backend>(arrayH);
 
-    // BOOST_CHECK_THROW(E + F, std::domain_error);
-    // BOOST_CHECK_THROW(F + E, std::domain_error);
+    static_assert(!requires{E + F;});
+    static_assert(!requires{F + E;});
     BOOST_CHECK_NO_THROW(F + G);
     BOOST_CHECK_NO_THROW(G + F);
+    static_assert(!requires{E + H;});
+    static_assert(!requires{H + E;});
+    static_assert(!requires{F + H;});
+    static_assert(!requires{H + F;});
 }
 }  // namespace matrix_test_add

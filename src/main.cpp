@@ -2,11 +2,12 @@
 #include <cblas.h>
 #include <iostream>
 #include <ostream>
+#include <span>
 #include <vector>
 
-#include "matrices/matrix_static.hpp"
 #include "src/matrices/core/blas_backends.hpp"
-#include "src/matrices/matrix_row_static.hpp"
+#include "src/matrices/matrix.hpp"
+// #include "src/matrices/matrix_template_base.hpp"
 
 using mknnlib::matrix::Matrix;
 using mknnlib::matrix::MatrixRowStaticOpen;
@@ -20,24 +21,35 @@ int main() {
     // b column, c column value
     constexpr size_t n = 2;
 
-    // float alpha = 1.0;
-    // float beta = 0.0;
-
     std::array<float, m * k> a = {1.0, 4.0, 2.0, 5.0, 3.0, 6.0};
     // std::array<float, k * n> b = {7.0, 9.0, 2.0, 8.0, 1.0, 3.0};
 
     std::vector<float> rowStatic = {2.0, 4.0, 6.0, 8.0, 10.0, 12.0};
-    auto z = MatrixRowStaticOpen<float, k>(n, rowStatic);
+
+    auto z = Matrix<float, m, k, OpenBLASBackend>(rowStatic);
 
     std::vector<float> c(m * n, 0.0);
 
-    auto x = Matrix<float, m, k, OpenBLASBackend>(a);
-    // auto y = MatrixStaticOpen<float, k, n>(b);
-    
-    // auto res = x.Dot(y);
-    auto resRowStatic = x.Dot(z);
+    auto x = Matrix<float, k, std::dynamic_extent, OpenBLASBackend>(a, m);
 
-    std::cout << resRowStatic << std::endl;
+    // x += z;
+
+    // std::cout << x << std::endl;
+
+    // std::cout << "\n==========\n" << "z:\n" << z << "\n\n" << std::endl;
+
+    // z += x;
+
+    // std::cout << z << std::endl;
+
+    std::cout << "x:\n" << x << std::endl;
+    std::cout << "z:\n" << z << std::endl;
+
+    std::cout << "==========" << std::endl;
+
+    auto res = z.Dot(x);
+
+    std::cout << "res:\n" << res << std::endl;
 
     return 0;
 }

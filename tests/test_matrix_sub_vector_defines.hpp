@@ -19,13 +19,19 @@ std::vector<T> MakeVectorB() {
 }
 
 template <typename T>
-std::vector<T> MakeExpectedVectorAAndB() {
+std::vector<T> MakeExpectedVectorAMinusB() {
     return std::vector<T>{static_cast<T>(-0.2), static_cast<T>(0.2), static_cast<T>(2), static_cast<T>(4.3),
         static_cast<T>(-0.6), static_cast<T>(-2.3), static_cast<T>(-1.2), static_cast<T>(-1.5), static_cast<T>(-1.7)};
 }
 
 template <typename T>
-std::vector<T> MakeAcceptableErrorVectorAAndB() {
+std::vector<T> MakeExpectedVectorBMinusA() {
+    return std::vector<T>{static_cast<T>(0.2), static_cast<T>(-0.2), static_cast<T>(-2), static_cast<T>(-4.3),
+        static_cast<T>(0.6), static_cast<T>(2.3), static_cast<T>(1.2), static_cast<T>(1.5), static_cast<T>(1.7)};
+}
+
+template <typename T>
+std::vector<T> MakeAcceptableErrorVectorAMinusB() {
     return std::vector<T>{static_cast<T>(8), static_cast<T>(4), static_cast<T>(8), static_cast<T>(8), static_cast<T>(4),
         static_cast<T>(8), static_cast<T>(4), static_cast<T>(8), static_cast<T>(4)};
 }
@@ -46,14 +52,21 @@ std::vector<T> MakeVectorD() {
 }
 
 template <typename T>
-std::vector<T> MakeExpectedVectorCAndD() {
+std::vector<T> MakeExpectedVectorCMinusD() {
     return std::vector<T>{static_cast<T>(1.6), static_cast<T>(-0.5), static_cast<T>(-3.9), static_cast<T>(-0.9),
         static_cast<T>(2.1), static_cast<T>(1), static_cast<T>(-2.6), static_cast<T>(2.8), static_cast<T>(0.5),
         static_cast<T>(6.6)};
 }
 
 template <typename T>
-std::vector<T> MakeAcceptableErrorVectorCAndD() {
+std::vector<T> MakeExpectedVectorDMinusC() {
+    return std::vector<T>{static_cast<T>(-1.6), static_cast<T>(0.5), static_cast<T>(3.9), static_cast<T>(0.9),
+        static_cast<T>(-2.1), static_cast<T>(-1), static_cast<T>(2.6), static_cast<T>(-2.8), static_cast<T>(-0.5),
+        static_cast<T>(-6.6)};
+}
+
+template <typename T>
+std::vector<T> MakeAcceptableErrorVectorCMinusD() {
     return std::vector<T>{static_cast<T>(8), static_cast<T>(8), static_cast<T>(8), static_cast<T>(4), static_cast<T>(4),
         static_cast<T>(4), static_cast<T>(8), static_cast<T>(8), static_cast<T>(4), static_cast<T>(8)};
 }

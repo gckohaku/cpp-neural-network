@@ -6,7 +6,7 @@
 #include <cstddef>
 #include <limits>
 
-#include "src/matrices/matrix_template_base.hpp"
+#include "src/matrices/matrix.hpp" // IWYU pragma: keep
 #include "tests/test_matrix_product_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
@@ -30,8 +30,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_column_static_test, Cases, C
     auto expectedAB = MakeExpectedVectorAB<T>();
     auto expectedBA = MakeExpectedVectorBA<T>();
 
-    auto A = MatrixColumnStatic<T, column1, Backend>(row1, arrayA);
-    auto B = MatrixColumnStatic<T, column1, Backend>(row1, arrayB);
+    auto A = MatrixColumnStatic<T, column1, Backend>( arrayA, row1);
+    auto B = MatrixColumnStatic<T, column1, Backend>( arrayB, row1);
 
     auto acceptableErrorAB = MakeAcceptableErrorVectorAB<T>();
     auto acceptableErrorBA = MakeAcceptableErrorVectorBA<T>();
@@ -62,8 +62,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_column_static_test, Cases, C
     auto expectedCD = MakeExpectedVectorCD<T>();
     auto expectedDC = MakeExpectedVectorDC<T>();
 
-    auto C = MatrixColumnStatic<T, column2, Backend>(row2, arrayC);
-    auto D = MatrixColumnStatic<T, column2, Backend>(row2, arrayD);
+    auto C = MatrixColumnStatic<T, column2, Backend>(arrayC, row2);
+    auto D = MatrixColumnStatic<T, column2, Backend>(arrayD, row2);
 
     auto acceptableErrorCD = MakeAcceptableErrorVectorCD<T>();
     auto acceptableErrorDC = MakeAcceptableErrorVectorDC<T>();
@@ -97,8 +97,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_column_static_test, Cases, C
     auto expectedEF = MakeExpectedVectorEF<T>();
     auto expectedFE = MakeExpectedVectorFE<T>();
 
-    auto E = MatrixColumnStatic<T, columnE, Backend>(rowE, arrayE);
-    auto F = MatrixColumnStatic<T, columnF, Backend>(rowF, arrayF);
+    auto E = MatrixColumnStatic<T, columnE, Backend>(arrayE, rowE);
+    auto F = MatrixColumnStatic<T, columnF, Backend>(arrayF, rowF);
 
     auto acceptableErrorEF = MakeAcceptableErrorVectorEF<T>();
     auto acceptableErrorFE = MakeAcceptableErrorVectorFE<T>();
@@ -132,8 +132,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_column_static_test, Cases, C
 
     auto expectedHG = MakeExpectedVectorHG<T>();
 
-    auto G = MatrixColumnStatic<T, columnG, Backend>(rowG, arrayG);
-    auto H = MatrixColumnStatic<T, columnH, Backend>(rowH, arrayH);
+    auto G = MatrixColumnStatic<T, columnG, Backend>(arrayG, rowG);
+    auto H = MatrixColumnStatic<T, columnH, Backend>(arrayH, rowH);
 
     auto acceptableErrorHG = MakeAcceptableErrorVectorHG<T>();
     for (size_t i = 0; i < resultSizeHG; i++) {
@@ -158,8 +158,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_column_static_test, Cases, C
 
     auto expectedJI = MakeExpectedVectorJI<T>();
 
-    auto I = MatrixColumnStatic<T, columnI, Backend>(rowI, arrayI);
-    auto J = MatrixColumnStatic<T, columnJ, Backend>(rowJ, arrayJ);
+    auto I = MatrixColumnStatic<T, columnI, Backend>(arrayI, rowI);
+    auto J = MatrixColumnStatic<T, columnJ, Backend>(arrayJ, rowJ);
 
     auto acceptableErrorJI = MakeAcceptableErrorVectorJI<T>();
 
@@ -181,7 +181,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_column_static_test, Cases, C
 
     auto expectedKK = MakeExpectedVectorKK<T>();
 
-    auto K = MatrixColumnStatic<T, columnK, Backend>(rowK, arrayK);
+    auto K = MatrixColumnStatic<T, columnK, Backend>(arrayK, rowK);
 
     auto acceptableErrorKK = MakeAcceptableErrorVectorKK<T>();
     for (size_t i = 0; i < elementSizeK; i++) {
@@ -196,8 +196,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_column_static_test, Cases, C
     // throw exception test
     auto mArray = MakeVectorM<T>();
     auto nArray = MakeVectorN<T>();
-    auto M = MatrixColumnStatic<T, 2, Backend>(3, mArray);
-    auto N = MatrixColumnStatic<T, 3, Backend>(3, nArray);
+    auto M = MatrixColumnStatic<T, 2, Backend>(mArray, 3);
+    auto N = MatrixColumnStatic<T, 3, Backend>(nArray, 3);
 
     BOOST_CHECK_THROW(M.Dot(N), std::domain_error);
     BOOST_CHECK_NO_THROW(N.Dot(M));

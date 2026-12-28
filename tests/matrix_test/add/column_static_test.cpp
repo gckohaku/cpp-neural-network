@@ -7,10 +7,10 @@
 #include <limits>
 #include <type_traits>
 
+#include "src/matrices/matrix.hpp" // IWYU pragma: keep
 #include "tests/test_matrix_add_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
-#include "src/matrices/matrix_template_base.hpp"
 
 using mknnlib::matrix::MatrixColumnStatic;
 
@@ -27,12 +27,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_column_static_test, Cases, CheckTypeCas
     auto arrayA = MakeVectorA<T>();
     auto arrayB = MakeVectorB<T>();
 
-    auto A = MatrixColumnStatic<T, columnAAndB, Backend>(rowAAndB, arrayA);
-    auto B = MatrixColumnStatic<T, columnAAndB, Backend>(rowAAndB, arrayB);
+    auto A = MatrixColumnStatic<T, columnAAndB, Backend>(arrayA, rowAAndB);
+    auto B = MatrixColumnStatic<T, columnAAndB, Backend>(arrayB, rowAAndB);
 
-    auto expectedAPlusB = MakeExpectedVectorAAndB<T>();
+    auto expectedAPlusB = MakeExpectedVectorAPlusB<T>();
 
-    auto acceptableErrorAPlusB = MakeAcceptableErrorVectorAAndB<T>();
+    auto acceptableErrorAPlusB = MakeAcceptableErrorVectorAPlusB<T>();
 
     for (size_t i = 0; i < elementSizeAAndB; i++) {
         acceptableErrorAPlusB[i] *= std::numeric_limits<T>::epsilon();
@@ -52,12 +52,12 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_column_static_test, Cases, CheckTypeCas
     auto arrayC = MakeVectorC<T>();
     auto arrayD = MakeVectorD<T>();
 
-    auto C = MatrixColumnStatic<T, columnCAndD, Backend>(rowCAndD, arrayC);
-    auto D = MatrixColumnStatic<T, columnCAndD, Backend>(rowCAndD, arrayD);
+    auto C = MatrixColumnStatic<T, columnCAndD, Backend>(arrayC, rowCAndD);
+    auto D = MatrixColumnStatic<T, columnCAndD, Backend>(arrayD, rowCAndD);
 
-    auto expectedCPlusD = MakeExpectedVectorCAndD<T>();
+    auto expectedCPlusD = MakeExpectedVectorCPlusD<T>();
 
-    auto acceptableErrorCPlusD = MakeAcceptableErrorVectorCAndD<T>();
+    auto acceptableErrorCPlusD = MakeAcceptableErrorVectorCPlusD<T>();
     for (size_t i = 0; i < elementSizeCAndD; i++) {
         acceptableErrorCPlusD[i] *= std::numeric_limits<T>::epsilon();
     }
@@ -74,18 +74,22 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(add_matrix_column_static_test, Cases, CheckTypeCas
     auto arrayG = MakeVectorG<T>();
     auto arrayH = MakeVectorH<T>();
 
-    auto E = MatrixColumnStatic<T, 2, Backend>(3, arrayE);
-    auto F = MatrixColumnStatic<T, 3, Backend>(2, arrayF);
-    auto G = MatrixColumnStatic<T, 3, Backend>(2, arrayG);
-    auto H = MatrixColumnStatic<T, 2, Backend>(2, arrayH);
+    auto E = MatrixColumnStatic<T, 2, Backend>(arrayE, 3);
+    auto F = MatrixColumnStatic<T, 3, Backend>(arrayF, 2);
+    auto G = MatrixColumnStatic<T, 3, Backend>(arrayG, 2);
+    auto H = MatrixColumnStatic<T, 2, Backend>(arrayH, 2);
 
     // BOOST_CHECK_THROW(E + F, std::domain_error);
+    static_assert(!requires{E + F;});
     // BOOST_CHECK_THROW(F + E, std::domain_error);
+    static_assert(!requires{F + E;});
     BOOST_CHECK_NO_THROW(F + G);
     BOOST_CHECK_NO_THROW(G + F);
     BOOST_CHECK_THROW(E + H, std::domain_error);
     BOOST_CHECK_THROW(H + E, std::domain_error);
     // BOOST_CHECK_THROW(F + H, std::domain_error);
+    static_assert(!requires{F + H;});
     // BOOST_CHECK_THROW(H + F, std::domain_error);
+    static_assert(!requires{H + F;});
 }
 }  // namespace matrix_test_add

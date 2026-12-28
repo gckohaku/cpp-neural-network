@@ -19,12 +19,13 @@ public:
 
     Storage();
 
-    template <size_t Size>
+    template <std::size_t Size>
     Storage(std::array<T, Size> elements);
 
     Storage(std::vector<T> elements);
-    Storage(size_t size);
-    Storage(size_t size, std::vector<T> elements);
+    Storage(std::size_t size);
+    Storage(std::size_t size, T init);
+    Storage(std::size_t size, std::vector<T> elements);
     Storage(const Storage&) = default;
     Storage(Storage&&) = default;
 
@@ -46,13 +47,17 @@ public:
 
     std::vector<T> GetVector();
     std::vector<T> GetVector() const;
+    template <std::size_t Size>
+    std::array<T, Size> GetArray();
+    template <std::size_t Size>
+    std::array<T, Size> GetArray() const;
 };
 
 template <typename T>
 Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage() : _elements(0, T{}) {};
 
 template <typename T>
-template <size_t Size>
+template <std::size_t Size>
 Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage(std::array<T, Size> elements) :
     _elements(elements.begin(), elements.end()) {};
 
@@ -61,10 +66,13 @@ Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage(std::vector<T> element
     _elements(elements.begin(), elements.end()) {}
 
 template <typename T>
-Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage(size_t size) : _elements(size, T{}) {}
+Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage(std::size_t size) : _elements(size, T{}) {}
 
 template <typename T>
-Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage(size_t size, std::vector<T> elements) :
+Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage(std::size_t size, T init) : _elements(size, T{init}) {}
+
+template <typename T>
+Storage<OpenBLASBackend, T, std::dynamic_extent>::Storage(std::size_t size, std::vector<T> elements) :
     _elements(size, elements) {}
 
 template <typename T>
@@ -114,14 +122,16 @@ inline constexpr auto Storage<OpenBLASBackend, T, std::dynamic_extent>::end() co
 
 template <typename T>
 std::vector<T> Storage<OpenBLASBackend, T, std::dynamic_extent>::GetVector() {
-    std::vector<T> vec(this->_elements.begin(), this->_elements.end());
-    return vec;
+    // std::vector<T> vec(this->_elements.begin(), this->_elements.end());
+    // return vec;
+    return this->_elements;
 }
 
 template <typename T>
 std::vector<T> Storage<OpenBLASBackend, T, std::dynamic_extent>::GetVector() const {
-    std::vector<T> vec(this->_elements.begin(), this->_elements.end());
-    return vec;
+    // std::vector<T> vec(this->_elements.begin(), this->_elements.end());
+    // return vec;
+    return this->_elements;
 }
 }  // namespace mknnlib::matrix::core
 

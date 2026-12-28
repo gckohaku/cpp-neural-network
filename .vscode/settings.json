@@ -16,6 +16,7 @@
         "Dont",
         "Eigen",
         "hadamard",
+        "initializable",
         "mdspan",
         "mknnlib",
         "multipliable",
@@ -43,4 +44,10 @@
     "window.density.editorTabHeight": "compact",
     "workbench.editor.wrapTabs": true,
     "cmake.parseBuildDiagnostics": false,
+    "[cpp]": {
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    },
+    "[c]": {
+        "editor.defaultFormatter": "llvm-vs-code-extensions.vscode-clangd",
+    }
 }

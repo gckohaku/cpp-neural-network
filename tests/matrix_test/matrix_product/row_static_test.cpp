@@ -7,7 +7,7 @@
 #include <stdexcept>
 #include <type_traits>
 
-#include "src/matrices/matrix_template_base.hpp"
+#include "src/matrices/matrix.hpp"  // IWYU pragma: keep
 #include "tests/test_matrix_product_vector_defines.hpp"
 #include "tests/test_type_defines.hpp"
 #include "tests/test_utilities.hpp"
@@ -31,8 +31,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_row_static_test, Cases, Chec
     auto expectedAB = MakeExpectedVectorAB<T>();
     auto expectedBA = MakeExpectedVectorBA<T>();
 
-    auto A = MatrixRowStatic<T, row1, Backend>(column1, arrayA);
-    auto B = MatrixRowStatic<T, row1, Backend>(column1, arrayB);
+    auto A = MatrixRowStatic<T, row1, Backend>(arrayA, column1);
+    auto B = MatrixRowStatic<T, row1, Backend>(arrayB, column1);
 
     auto acceptableErrorAB = MakeAcceptableErrorVectorAB<T>();
     auto acceptableErrorBA = MakeAcceptableErrorVectorBA<T>();
@@ -63,8 +63,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_row_static_test, Cases, Chec
     auto expectedCD = MakeExpectedVectorCD<T>();
     auto expectedDC = MakeExpectedVectorDC<T>();
 
-    auto C = MatrixRowStatic<T, row2, Backend>(column2, arrayC);
-    auto D = MatrixRowStatic<T, row2, Backend>(column2, arrayD);
+    auto C = MatrixRowStatic<T, row2, Backend>(arrayC, column2);
+    auto D = MatrixRowStatic<T, row2, Backend>(arrayD, column2);
 
     auto acceptableErrorCD = MakeAcceptableErrorVectorCD<T>();
     auto acceptableErrorDC = MakeAcceptableErrorVectorDC<T>();
@@ -98,8 +98,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_row_static_test, Cases, Chec
     auto expectedEF = MakeExpectedVectorEF<T>();
     auto expectedFE = MakeExpectedVectorFE<T>();
 
-    auto E = MatrixRowStatic<T, rowE, Backend>(columnE, arrayE);
-    auto F = MatrixRowStatic<T, rowF, Backend>(columnF, arrayF);
+    auto E = MatrixRowStatic<T, rowE, Backend>(arrayE, columnE);
+    auto F = MatrixRowStatic<T, rowF, Backend>(arrayF, columnF);
 
     auto acceptableErrorEF = MakeAcceptableErrorVectorEF<T>();
     auto acceptableErrorFE = MakeAcceptableErrorVectorFE<T>();
@@ -133,8 +133,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_row_static_test, Cases, Chec
 
     auto expectedHG = MakeExpectedVectorHG<T>();
 
-    auto G = MatrixRowStatic<T, rowG, Backend>(columnG, arrayG);
-    auto H = MatrixRowStatic<T, rowH, Backend>(columnH, arrayH);
+    auto G = MatrixRowStatic<T, rowG, Backend>(arrayG, columnG);
+    auto H = MatrixRowStatic<T, rowH, Backend>(arrayH, columnH);
 
     auto acceptableErrorHG = MakeAcceptableErrorVectorHG<T>();
     for (size_t i = 0; i < resultSizeHG; i++) {
@@ -159,8 +159,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_row_static_test, Cases, Chec
 
     auto expectedJI = MakeExpectedVectorJI<T>();
 
-    auto I = MatrixRowStatic<T, rowI, Backend>(columnI, arrayI);
-    auto J = MatrixRowStatic<T, rowJ, Backend>(columnJ, arrayJ);
+    auto I = MatrixRowStatic<T, rowI, Backend>(arrayI, columnI);
+    auto J = MatrixRowStatic<T, rowJ, Backend>(arrayJ, columnJ);
 
     auto acceptableErrorJI = MakeAcceptableErrorVectorJI<T>();
     for (size_t i = 0; i < resultSizeJI; i++) {
@@ -181,7 +181,7 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_row_static_test, Cases, Chec
 
     auto expectedKK = MakeExpectedVectorKK<T>();
 
-    auto K = MatrixRowStatic<T, rowK, Backend>(columnK, arrayK);
+    auto K = MatrixRowStatic<T, rowK, Backend>(arrayK, columnK);
 
     auto acceptableErrorKK = MakeAcceptableErrorVectorKK<T>();
     for (size_t i = 0; i < elementSizeK; i++) {
@@ -196,8 +196,8 @@ BOOST_AUTO_TEST_CASE_TEMPLATE(matrix_product_matrix_row_static_test, Cases, Chec
     // throw exception test
     auto mArray = MakeVectorM<T>();
     auto nArray = MakeVectorN<T>();
-    auto M = MatrixRowStatic<T, 3, Backend>(2, mArray);
-    auto N = MatrixRowStatic<T, 3, Backend>(3, nArray);
+    auto M = MatrixRowStatic<T, 3, Backend>(mArray, 2);
+    auto N = MatrixRowStatic<T, 3, Backend>(nArray, 3);
 
     BOOST_CHECK_THROW(M.Dot(N), std::domain_error);
     BOOST_CHECK_NO_THROW(N.Dot(M));
