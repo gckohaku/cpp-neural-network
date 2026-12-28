@@ -46,7 +46,6 @@ public:
     using MatrixBackend = Backend;
 
 private:
-    MatrixExtent _extents;
     core::Storage<Backend, K, core::MatrixElementSize<MatrixExtent>> _elements;
     MdView _span;
 
@@ -139,20 +138,20 @@ template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 Matrix<K, Row, Col, Backend>::Matrix()
     requires(MatrixExtent::rank_dynamic() == 0)
-    : _extents{}, _elements{}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
+    : _elements{}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <std::size_t ArrSize>
 Matrix<K, Row, Col, Backend>::Matrix(std::array<K, ArrSize> elements)
     requires(MatrixExtent::rank_dynamic() == 0 && ArrSize == Row * Col)
-    : _extents{}, _elements{elements}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
+    : _elements{elements}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 Matrix<K, Row, Col, Backend>::Matrix(std::vector<K> elements)
     requires(MatrixExtent::rank_dynamic() == 0)
-    : _extents{}, _elements{elements}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
+    : _elements{elements}, _span(_elements.data(), Matrix::MatrixExtent{}) {}
 
 // dynamic included
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
@@ -160,27 +159,27 @@ template <typename K, std::size_t Row, std::size_t Col, typename Backend>
 template <mk_concepts::SizeCompatible... Sizes>
 Matrix<K, Row, Col, Backend>::Matrix(Sizes... sizes)
     requires(MatrixExtent::rank_dynamic() > 0 && sizeof...(Sizes) == MatrixExtent::rank_dynamic())
-    : _extents{sizes...}, _elements(_extents.extent(0) * _extents.extent(1)), _span(_elements.data(), _extents) {}
+    : _elements((... * sizes)), _span(_elements.data(), MatrixExtent{sizes...}) {}
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <std::size_t ArrSize, mk_concepts::SizeCompatible... Sizes>
 Matrix<K, Row, Col, Backend>::Matrix(std::array<K, ArrSize> elements, Sizes... sizes)
     requires(MatrixExtent::rank_dynamic() > 0 && sizeof...(Sizes) == MatrixExtent::rank_dynamic())
-    : _extents{sizes...}, _elements{elements}, _span(_elements.data(), _extents) {}
+    : _elements{elements}, _span(_elements.data(), MatrixExtent{sizes...}) {}
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 template <mk_concepts::SizeCompatible... Sizes>
 Matrix<K, Row, Col, Backend>::Matrix(std::vector<K> elements, Sizes... sizes)
     requires(MatrixExtent::rank_dynamic() > 0 && sizeof...(Sizes) == MatrixExtent::rank_dynamic())
-    : _extents{sizes...}, _elements{elements}, _span(_elements.data(), _extents) {}
+    : _elements{elements}, _span(_elements.data(), MatrixExtent{sizes...}) {}
 
 // copy constructor
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 Matrix<K, Row, Col, Backend>::Matrix(const Matrix<K, Row, Col, Backend>& mat) :
-    _extents{mat._extents}, _elements(mat._elements), _span(_elements.data(), _extents) {
+    _elements(mat._elements), _span(_elements.data(), mat.Extents()) {
     // std::cout << "called copy constructor" << std::endl;
 }
 
@@ -190,13 +189,13 @@ template <typename OtherM>
     requires(mk_concepts::ReadableMatrix<std::remove_cvref_t<OtherM>> &&
                 !std::same_as<std::remove_cvref_t<OtherM>, Matrix<K, Row, Col, Backend>>)
 Matrix<K, Row, Col, Backend>::Matrix(const OtherM& mat) :
-    _extents(mat.Extents()), _elements(mat._elements), _span(_elements.data(), _extents) {}
+    _elements(mat._elements), _span(_elements.data(), typename MdView::extents_type(mat.Extents())) {}
 
 // move constructor
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 Matrix<K, Row, Col, Backend>::Matrix(Matrix<K, Row, Col, Backend>&& mat) :
-    _extents{mat._extents}, _elements(std::move(mat._elements)), _span(_elements.data(), _extents) {
+    _elements(std::move(mat._elements)), _span(_elements.data(), mat.Extents()) {
     // std::cout << "called move constructor" << std::endl;
 }
 /* end constructors definition */
@@ -279,8 +278,8 @@ inline constexpr auto Matrix<K, Row, Col, Backend>::operator[](const std::size_t
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 std::ostream& operator<<(std::ostream& os, const Matrix<K, Row, Col, Backend>& mat) {
-    for (size_t i = 0; i < mat._extents.extent(0); i++) {
-        for (size_t j = 0; j < mat._extents.extent(1); j++) {
+    for (size_t i = 0; i < mat.Extents().extent(0); i++) {
+        for (size_t j = 0; j < mat.Extents().extent(1); j++) {
             os << mat._span[i, j] << " ";
         }
         os << std::endl;
@@ -293,7 +292,7 @@ std::ostream& operator<<(std::ostream& os, const Matrix<K, Row, Col, Backend>& m
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 std::string Matrix<K, Row, Col, Backend>::GetSizeString() const {
-    return "(" + std::to_string(_extents.extent(0)) + ", " + std::to_string(_extents.extent(1)) + ")";
+    return "(" + std::to_string(this->Extents().extent(0)) + ", " + std::to_string(this->Extents().extent(1)) + ")";
 }
 
 template <typename K, size_t Row, size_t Col, typename Backend>
@@ -313,55 +312,55 @@ inline constexpr auto Matrix<K, Row, Col, Backend>::Elements() const noexcept
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::size_t Matrix<K, Row, Col, Backend>::Extent(const std::size_t index) {
-    return _extents.extent(index);
+    return this->Extents().extent(index);
 }
 
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::size_t Matrix<K, Row, Col, Backend>::Extent(const std::size_t index) const {
-    return _extents.extent(index);
+    return this->Extents().extent(index);
 }
 
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::extents<std::size_t, Row, Col> Matrix<K, Row, Col, Backend>::Extents() {
-    return _extents;
+    return this->_span.extents();
 }
 
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::extents<std::size_t, Row, Col> Matrix<K, Row, Col, Backend>::Extents() const {
-    return _extents;
+    return this->_span.extents();
 }
 
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::size_t Matrix<K, Row, Col, Backend>::RowSize() {
-    return _extents.extent(0);
+    return this->Extents().extent(0);
 }
 
 template <typename K, size_t Row, size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::size_t Matrix<K, Row, Col, Backend>::RowSize() const {
-    return _extents.extent(0);
+    return this->Extents().extent(0);
 }
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::size_t Matrix<K, Row, Col, Backend>::ColumnSize() {
-    return _extents.extent(1);
+    return this->Extents().extent(1);
 }
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::size_t Matrix<K, Row, Col, Backend>::ColumnSize() const {
-    return _extents.extent(1);
+    return this->Extents().extent(1);
 }
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
     requires mk_concepts::BLASSupported<Backend, K>
 inline constexpr std::size_t Matrix<K, Row, Col, Backend>::ElementSize() {
-    return _extents.extent(0) * _extents.extent(1);
+    return this->Extents().extent(0) * this->Extents().extent(1);
 }
 
 template <typename K, std::size_t Row, std::size_t Col, typename Backend>
@@ -394,11 +393,11 @@ inline auto Matrix<K, Row, Col, Backend>::Dot(const OppM& mat) {
 
     Result result = [&]() -> Result {
         if constexpr (isRowDynamic && isColumnDynamic) {
-            return Result{this->_extents.extent(0), mat._extents.extent(1)};
+            return Result{this->Extents().extent(0), mat.Extents().extent(1)};
         } else if constexpr (isRowDynamic) {
-            return Result{this->_extents.extent(0)};
+            return Result{this->Extents().extent(0)};
         } else if constexpr (isColumnDynamic) {
-            return Result{mat._extents.extent(1)};
+            return Result{mat.Extents().extent(1)};
         } else {
             return Result{};
         }
